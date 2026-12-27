@@ -1,0 +1,1865 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>虛擬筆友</title>
+<style>
+  :root{
+    --bg:#edf3ef; --card:#ffffff; --ink:#1d2a30; --muted:#52646b;
+    --red:#c23b31; --red-dark:#a02c24; --green:#2e7d4f; --green-dark:#256b42;
+    --line:#d5e0d8; --soft:#f4f8f5; --amber:#b97a1c; --navy:#274b63;
+    --shadow:0 3px 14px rgba(29,42,48,.10);
+    --paper-ink:#33291f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#141c1a; --card:#1f2a27; --ink:#eef4f0; --muted:#b3c2ba;
+      --red:#e0655a; --red-dark:#c94f45; --green:#4caf7d; --green-dark:#3d9c6c;
+      --line:#35463f; --soft:#26332f; --amber:#e0aa4e; --navy:#8fc0dd;
+      --shadow:0 3px 14px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{font-size:20px}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"PingFang TC","PingFang SC","Microsoft JhengHei","Noto Sans TC","Heiti TC",sans-serif;
+    line-height:1.65;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  button,input,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .wrap{max-width:920px;margin:0 auto;padding:0 16px 48px}
+
+  /* ---------- header / logo ---------- */
+  header.top{
+    display:flex;align-items:center;gap:14px;
+    max-width:920px;margin:0 auto;padding:18px 16px 6px;
+  }
+  .logo{width:74px;height:74px;flex:0 0 auto}
+  .logo img{width:100%;height:100%;display:block;object-fit:cover;border-radius:20%}
+  .brand h1{margin:0;font-size:1.9rem;letter-spacing:.06em;line-height:1.2}
+  .brand p{margin:2px 0 0;color:var(--muted);font-size:1rem}
+  .notice{
+    max-width:920px;margin:10px auto 0;padding:0 16px;
+  }
+  .notice-inner{
+    background:var(--card);border:2px solid var(--amber);border-radius:14px;
+    padding:10px 16px;font-size:1.02rem;font-weight:700;text-align:center;
+  }
+  .notice-inner .dot{color:var(--amber);padding:0 .25em}
+
+  /* ---------- nav ---------- */
+  nav.tabs{
+    position:sticky;top:0;z-index:20;background:var(--bg);
+    max-width:920px;margin:14px auto 0;padding:8px 16px;
+    display:flex;gap:10px;
+  }
+  nav.tabs[hidden]{display:none}
+  nav.tabs button{
+    flex:1;min-height:62px;border-radius:16px;border:2px solid var(--line);
+    background:var(--card);font-size:1.2rem;font-weight:800;position:relative;
+    padding:8px 4px;
+  }
+  nav.tabs button[aria-current="page"]{background:var(--green);border-color:var(--green);color:#fff}
+  .badge{
+    position:absolute;top:-9px;right:-4px;min-width:34px;height:34px;padding:0 8px;
+    border-radius:999px;background:var(--red);color:#fff;font-size:1rem;font-weight:900;
+    display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--bg);
+  }
+  .badge[hidden]{display:none}
+
+  h2.page{font-size:1.65rem;margin:22px 0 6px;line-height:1.35}
+  .lead{color:var(--muted);font-size:1.08rem;margin:0 0 18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    min-height:62px;padding:12px 26px;border-radius:16px;border:2px solid transparent;
+    font-size:1.2rem;font-weight:800;text-decoration:none;text-align:center;
+  }
+  .btn-red{background:var(--red);color:#fff}
+  .btn-red:active{background:var(--red-dark)}
+  .btn-green{background:var(--green);color:#fff}
+  .btn-green:active{background:var(--green-dark)}
+  .btn-plain{background:var(--card);border-color:var(--line);color:var(--ink)}
+  .btn-block{width:100%}
+  .btn[disabled]{opacity:.55;cursor:not-allowed}
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap}
+  .btn-row .btn{flex:1;min-width:150px}
+  .back-btn{
+    min-height:56px;padding:8px 20px;border-radius:14px;border:2px solid var(--line);
+    background:var(--card);font-size:1.1rem;font-weight:800;margin-top:18px;
+  }
+
+  /* ---------- welcome ---------- */
+  .welcome{padding:28px 22px;margin-top:22px;text-align:center}
+  .welcome .logo{width:130px;height:130px;margin:0 auto}
+  .welcome h2{font-size:1.8rem;margin:14px 0 8px;line-height:1.4}
+  .welcome p{font-size:1.12rem;color:var(--muted);margin:0 auto 8px;max-width:34em}
+  .steps{display:flex;gap:10px;margin:22px 0;text-align:left}
+  .step{flex:1;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px}
+  .step b{display:block;font-size:1.15rem;margin-bottom:4px}
+  .step span{color:var(--muted);font-size:1rem}
+  .step .num{
+    display:inline-flex;width:38px;height:38px;border-radius:50%;background:var(--red);color:#fff;
+    align-items:center;justify-content:center;font-weight:900;font-size:1.15rem;margin-bottom:8px;
+  }
+  @media(max-width:640px){
+    .steps{flex-direction:column}
+    .step{display:flex;align-items:center;gap:14px;text-align:left}
+    .step .num{flex:0 0 auto;margin-bottom:0}
+    .step b{display:inline;margin:0 10px 0 0;flex:0 0 auto;white-space:nowrap}
+    .brand p{font-size:.95rem}
+  }
+  label.field{display:block;text-align:left;font-weight:800;font-size:1.2rem;margin:18px 0 8px}
+  input.big{
+    width:100%;min-height:68px;border-radius:16px;border:2px solid var(--line);
+    background:var(--soft);padding:12px 18px;font-size:1.35rem;font-weight:700;
+  }
+  input.big:focus,textarea:focus{outline:3px solid var(--green);outline-offset:1px}
+  .hint{color:var(--muted);font-size:1rem;margin-top:8px;text-align:left}
+  .error{color:var(--red);font-weight:800;font-size:1.05rem;margin-top:10px;min-height:1.4em}
+
+  /* ---------- status banner ---------- */
+  .status{
+    margin-top:18px;padding:16px 18px;border-radius:18px;border:2px dashed var(--green);
+    background:var(--card);font-size:1.1rem;
+  }
+  .status b{font-size:1.18rem}
+  .progress{height:14px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden;margin-top:10px}
+  .progress i{display:block;height:100%;background:var(--green);border-radius:999px;transition:width .6s linear}
+
+  /* ---------- pal cards ---------- */
+  .pal-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:6px}
+  @media(min-width:700px){.pal-grid{grid-template-columns:1fr 1fr}}
+  .pal{padding:22px;display:flex;flex-direction:column;gap:10px}
+  .pal-head{display:flex;align-items:center;gap:16px}
+  .avatar{
+    width:88px;height:88px;flex:0 0 auto;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;color:#fff;
+    font-size:2.1rem;font-weight:900;position:relative;
+  }
+  .avatar svg{position:absolute;right:-2px;bottom:-2px;width:36px;height:36px;background:var(--card);border-radius:50%;padding:5px}
+  .pal-name{font-size:1.7rem;font-weight:900;line-height:1.25}
+  .pal-sub{color:var(--muted);font-size:1.12rem;font-weight:700}
+  .pal-intro{font-size:1.12rem;margin:0;flex:1}
+  .tags{display:flex;flex-wrap:wrap;gap:8px}
+  .tag{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 14px;font-size:1rem;font-weight:700}
+  .pal .btn-row{margin-top:6px}
+  .pal .btn{padding:12px 6px}
+
+  /* ---------- profile ---------- */
+  .profile{padding:26px 22px;margin-top:18px}
+  .profile-head{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .profile-head .avatar{width:110px;height:110px;font-size:2.6rem}
+  .profile-head .pal-name{font-size:2.1rem}
+  dl.file{margin:22px 0 6px;border-top:1px solid var(--line)}
+  dl.file div{display:flex;gap:16px;padding:13px 2px;border-bottom:1px solid var(--line);font-size:1.15rem}
+  dl.file dt{flex:0 0 6.2em;font-weight:900;color:var(--muted)}
+  dl.file dd{margin:0;font-weight:700}
+
+  /* ---------- compose ---------- */
+  .paper-picker{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:8px 0 18px}
+  @media(min-width:700px){.paper-picker{grid-template-columns:repeat(4,1fr)}}
+  .paper-btn{
+    min-height:84px;border-radius:16px;border:3px solid var(--line);background:var(--card);
+    font-size:1.12rem;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px 8px;text-align:center;
+  }
+  .paper-btn[aria-pressed="true"]{border-color:var(--green);box-shadow:0 0 0 2px var(--green) inset}
+  .swatch{width:34px;height:34px;border-radius:10px;border:1px solid rgba(0,0,0,.18);flex:0 0 auto}
+  /* 傳統直式紅線標準信紙：白紙、紅框、紅色直行線，由右向左直式書寫。
+     下面的 em 紅線只是備援；實際線距由 alignPaperLines 量字欄寬度後以 px 覆寫，
+     系統字體放大時線才不會漂移壓字。 */
+  .letter-paper{
+    position:relative;background:#fffefb;color:var(--paper-ink);
+    border:2px solid #c23b31;border-radius:4px;box-shadow:var(--shadow);
+    padding:24px 22px;display:flex;flex-direction:row-reverse;gap:16px;align-items:stretch;
+    font-family:"DFKai-SB","BiauKai","KaiTi","Kaiti TC",serif;
+  }
+  .letter-paper::before{
+    content:"";position:absolute;inset:7px;border:1px solid rgba(194,59,49,.8);
+    pointer-events:none;
+  }
+  .letter-paper .dear{
+    writing-mode:vertical-rl;text-orientation:upright;flex:0 0 auto;
+    font-size:1.3rem;font-weight:700;letter-spacing:.2em;margin:0;
+  }
+  .letter-paper textarea{
+    flex:1;min-width:0;height:450px;border:0;background-color:transparent;resize:none;
+    font-family:inherit;font-size:1.3rem;line-height:2.1;letter-spacing:.1em;
+    padding:0;color:var(--paper-ink);
+    writing-mode:vertical-rl;text-orientation:upright;overflow-x:auto;overflow-y:hidden;
+    background-image:repeating-linear-gradient(to left,transparent 0,transparent calc(2.1em - 1px),rgba(194,59,49,.55) calc(2.1em - 1px),rgba(194,59,49,.55) 2.1em);
+    background-origin:content-box;background-position:right top;background-attachment:local;
+  }
+  .letter-paper textarea:focus{outline:none}
+  .letter-paper .sign{
+    writing-mode:vertical-rl;text-orientation:upright;flex:0 0 auto;align-self:stretch;
+    text-align:end;font-size:1.3rem;font-weight:700;letter-spacing:.2em;margin:0;
+  }
+  .letter-body{
+    flex:1;min-width:0;height:520px;overflow-x:auto;overflow-y:hidden;
+    writing-mode:vertical-rl;text-orientation:upright;
+    font-size:1.3rem;line-height:2.1;letter-spacing:.1em;white-space:pre-wrap;
+    background-image:repeating-linear-gradient(to left,transparent 0,transparent calc(2.1em - 1px),rgba(194,59,49,.55) calc(2.1em - 1px),rgba(194,59,49,.55) 2.1em);
+    background-origin:content-box;background-position:right top;background-attachment:local;
+  }
+  .paper-hint{color:var(--muted);font-size:1.02rem;text-align:center;margin:10px 0 0}
+  /* 向左滑提示：醒目紅標籤放在信紙上方；滑到信的結尾自動消失（保留高度，版面不跳） */
+  .scroll-hint{display:flex;justify-content:center;margin:0 0 12px;transition:opacity .3s ease,visibility .3s}
+  .scroll-hint-pill{
+    display:inline-flex;align-items:center;gap:10px;background:var(--red);color:#fff;
+    font-size:1.18rem;font-weight:900;letter-spacing:.04em;
+    padding:10px 24px;border-radius:999px;box-shadow:var(--shadow);
+  }
+  .scroll-hint-arrow{display:inline-block;animation:hint-nudge 1.2s ease-in-out infinite}
+  @keyframes hint-nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-7px)}}
+  .scroll-hint.done{opacity:0;visibility:hidden}
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+  .chip{
+    min-height:54px;padding:8px 18px;border-radius:999px;border:2px solid var(--line);
+    background:var(--card);font-size:1.05rem;font-weight:700;
+  }
+  .count{color:var(--muted);font-size:1rem;text-align:right;margin-top:8px}
+  .safety{
+    margin-top:16px;padding:14px 18px;border-radius:16px;background:var(--soft);
+    border:1px solid var(--line);font-size:1.05rem;
+  }
+
+  /* ---------- mailbox / envelopes ---------- */
+  .box-section{margin-top:26px}
+  .box-section h3{font-size:1.35rem;margin:0 0 12px}
+  .envelope-btn{
+    width:100%;text-align:center;border:0;background:none;padding:0;margin-bottom:22px;display:block;
+  }
+  /* 傳統直式信封：白色、紅框、郵遞區號格、郵票貼處、直式收件欄 */
+  .envelope{
+    position:relative;display:block;width:min(350px,100%);aspect-ratio:5/8;margin:0 auto;
+    background:#ffffff;color:#33291f;border:2.5px solid #c23b31;border-radius:5px;
+    box-shadow:var(--shadow);overflow:hidden;text-align:left;
+    font-family:"DFKai-SB","BiauKai","KaiTi","Kaiti TC",serif;
+  }
+  .envelope::before{
+    content:"";position:absolute;inset:9px;border:1.5px solid rgba(194,59,49,.85);
+    pointer-events:none;z-index:5;
+  }
+  .env-top{
+    position:absolute;top:20px;left:20px;right:20px;z-index:2;
+    display:flex;justify-content:space-between;align-items:flex-start;
+  }
+  .postal-boxes{display:flex;gap:4px}
+  .postal-boxes i{
+    display:block;width:21px;height:29px;border:1.8px solid #c23b31;background:#fff;
+  }
+  .stamp-box{
+    width:66px;border:1.8px solid #c23b31;background:#fff;text-align:center;overflow:hidden;
+  }
+  .stamp-box img{display:block;width:100%;height:58px;object-fit:cover}
+  .stamp-box span{
+    display:block;font-size:.78rem;font-weight:700;letter-spacing:.28em;text-indent:.28em;
+    color:#c23b31;padding:2px 0 3px;border-top:1px solid rgba(194,59,49,.6);
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  }
+  .postmark{
+    position:absolute;top:30px;right:74px;z-index:3;width:70px;height:70px;
+    border:2.5px solid rgba(80,85,95,.55);border-radius:50%;
+    color:rgba(80,85,95,.8);font-size:.72rem;font-weight:900;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    transform:rotate(-12deg);line-height:1.35;padding:6px;
+    font-family:"PingFang TC","Microsoft JhengHei","Noto Sans TC",sans-serif;
+  }
+  .env-columns{
+    position:absolute;inset:0;z-index:1;display:flex;flex-direction:row-reverse;
+    justify-content:center;align-items:stretch;gap:30px;padding:128px 34px 40px;
+  }
+  .env-addr,.env-to,.env-from{writing-mode:vertical-rl;text-orientation:upright}
+  .env-addr{font-size:1.08rem;font-weight:700;letter-spacing:.3em;color:#5a4632;padding-top:6px}
+  .env-to{font-size:2rem;font-weight:900;letter-spacing:.38em;color:#26201a}
+  .env-from{
+    font-size:1.08rem;font-weight:700;letter-spacing:.3em;color:#5a4632;
+    text-align:end;align-self:stretch;
+  }
+  .env-caption{
+    display:block;margin-top:14px;font-size:1.12rem;font-weight:800;color:var(--ink);
+  }
+  .envelope-btn .open-cta{
+    display:inline-block;margin-top:10px;background:var(--red);color:#fff;
+    font-weight:900;font-size:1.2rem;border-radius:999px;padding:10px 30px;
+  }
+  .row-card{
+    width:100%;text-align:left;background:var(--card);border:1px solid var(--line);
+    border-radius:18px;box-shadow:var(--shadow);padding:18px 20px;margin-bottom:14px;
+    display:flex;align-items:center;gap:16px;min-height:84px;
+  }
+  .row-card .avatar{width:60px;height:60px;font-size:1.5rem}
+  .row-card .avatar svg{display:none}
+  .row-main{flex:1;min-width:0}
+  .row-title{font-size:1.25rem;font-weight:900}
+  .row-sub{color:var(--muted);font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .row-arrow{font-size:1.6rem;color:var(--muted);font-weight:900}
+  .pending-card{padding:20px;margin-bottom:14px}
+  .pending-card .row-title{margin-bottom:4px}
+  .empty{padding:34px 22px;text-align:center}
+  .empty .logo{width:100px;height:100px;margin:0 auto 10px}
+  .empty p{font-size:1.15rem;color:var(--muted);margin:0 0 18px}
+
+  /* ---------- opening animation ---------- */
+  .open-stage{max-width:420px;margin:26px auto 0;text-align:center}
+  .open-env{position:relative;height:480px}
+  .open-env .body{
+    position:absolute;left:50%;margin-left:-150px;bottom:0;width:300px;height:410px;z-index:3;
+    background:#ffffff;border:2.5px solid #c23b31;border-radius:5px;box-shadow:var(--shadow);
+    display:flex;align-items:center;justify-content:center;color:#26201a;
+    font-family:"DFKai-SB","BiauKai","KaiTi","Kaiti TC",serif;
+  }
+  .open-env .body::before{
+    content:"";position:absolute;inset:9px;border:1.5px solid rgba(194,59,49,.85);pointer-events:none;
+  }
+  .open-env .body span{
+    writing-mode:vertical-rl;text-orientation:upright;
+    font-size:1.6rem;font-weight:900;letter-spacing:.4em;
+  }
+  .open-env .sheet{
+    position:absolute;left:50%;margin-left:-132px;bottom:24px;width:264px;height:400px;z-index:2;
+    background-color:#fffefb;border:2px solid #c23b31;border-radius:4px;box-shadow:var(--shadow);
+    background-image:repeating-linear-gradient(to left,transparent 0,transparent 53px,rgba(194,59,49,.55) 53px,rgba(194,59,49,.55) 54px);
+    animation:sheet-up 1s ease .45s both;
+  }
+  .open-env .flap{
+    position:absolute;left:50%;margin-left:-150px;top:70px;z-index:4;transform-origin:top center;
+    width:0;height:0;border-left:150px solid transparent;border-right:150px solid transparent;
+    border-top:125px solid #fff5f5;filter:drop-shadow(0 2px 0 rgba(194,59,49,.85));
+    animation:flap-open .7s ease both;
+  }
+  @keyframes flap-open{from{transform:rotateX(0)}to{transform:rotateX(160deg);opacity:.25}}
+  @keyframes sheet-up{from{transform:translateY(46px)}to{transform:translateY(-58px)}}
+  .open-stage p{font-size:1.2rem;font-weight:800;color:var(--muted)}
+  @media (prefers-reduced-motion: reduce){
+    .open-env .flap,.open-env .sheet,.scroll-hint-arrow{animation:none}
+    .progress i{transition:none}
+  }
+
+  /* ---------- sent / settings ---------- */
+  .sent-box{padding:30px 22px;margin-top:22px;text-align:center}
+  .sent-box .logo{width:120px;height:120px;margin:0 auto}
+  .sent-box h2{font-size:1.8rem;margin:12px 0 8px}
+  .sent-box p{font-size:1.15rem;color:var(--muted);margin:0 auto 10px;max-width:32em}
+  .sent-box .when{font-size:1.3rem;font-weight:900;color:var(--ink)}
+  .settings-card{padding:22px;margin-top:18px}
+  .settings-card h3{margin:0 0 8px;font-size:1.3rem}
+  .settings-card p{color:var(--muted);font-size:1.05rem;margin:0 0 14px}
+  .stat-row{display:flex;gap:12px;margin:14px 0}
+  .stat{flex:1;background:var(--soft);border:1px solid var(--line);border-radius:16px;padding:14px;text-align:center}
+  .stat b{display:block;font-size:1.9rem;line-height:1.2}
+  .stat span{color:var(--muted);font-weight:700}
+
+  footer{max-width:920px;margin:0 auto;padding:10px 16px 30px;color:var(--muted);font-size:1rem;text-align:center}
+
+  /* ---------- toast & modal ---------- */
+  .toast{
+    position:fixed;left:16px;right:16px;z-index:60;max-width:640px;margin:0 auto;
+    bottom:calc(max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 16px);
+    background:var(--ink);color:var(--bg);border-radius:18px;padding:18px 20px;
+    font-size:1.18rem;font-weight:800;box-shadow:var(--shadow);
+    display:none;align-items:center;gap:14px;
+  }
+  .toast.show{display:flex}
+  .toast button{
+    margin-left:auto;flex:0 0 auto;min-height:56px;padding:8px 20px;border-radius:12px;
+    border:0;background:var(--red);color:#fff;font-weight:900;font-size:1.1rem;
+  }
+  .modal-back{
+    position:fixed;inset:0;z-index:70;background:rgba(15,22,20,.55);
+    display:none;align-items:center;justify-content:center;padding:20px;
+  }
+  .modal-back.show{display:flex}
+  .modal{background:var(--card);border-radius:22px;padding:26px 22px;max-width:520px;width:100%}
+  .modal h3{margin:0 0 10px;font-size:1.45rem}
+  .modal p{font-size:1.12rem;color:var(--muted);margin:0 0 20px}
+</style>
+</head>
+<body>
+
+<!-- 原 logo 直接使用原圖（半紅半綠、無眼睛無嘴、Play 黑框、紅綠底），不重畫；內嵌圖片讓匯出的單一 HTML 不斷圖 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="motif-flower" viewBox="0 0 48 48">
+    <g fill="#d45d7a"><circle cx="24" cy="13" r="8"/><circle cx="35" cy="21" r="8"/><circle cx="31" cy="34" r="8"/><circle cx="17" cy="34" r="8"/><circle cx="13" cy="21" r="8"/></g>
+    <circle cx="24" cy="24" r="6" fill="#f4c542"/>
+  </symbol>
+  <symbol id="motif-sun" viewBox="0 0 48 48">
+    <circle cx="24" cy="20" r="9" fill="#f4a62a"/>
+    <g stroke="#f4a62a" stroke-width="4" stroke-linecap="round">
+      <path d="M24 4v5M8 20H3M45 20h-5M12 8l3.5 3.5M36 8l-3.5 3.5"/>
+    </g>
+    <path d="M4 38c6-5 12-5 18 0s12 5 22 0" fill="none" stroke="#2f7fb8" stroke-width="4.5" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="motif-music" viewBox="0 0 48 48">
+    <path d="M18 38V12l20-4v24" fill="none" stroke="#e07b2a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="13" cy="38" r="6" fill="#e07b2a"/><circle cx="33" cy="32" r="6" fill="#e07b2a"/>
+  </symbol>
+  <symbol id="motif-book" viewBox="0 0 48 48">
+    <path d="M24 12c-4-4-10-5-16-4v28c6-1 12 0 16 4 4-4 10-5 16-4V8c-6-1-12 0-16 4z" fill="#2e7d6b"/>
+    <path d="M24 12v28" stroke="#fff" stroke-width="3"/>
+  </symbol>
+</svg>
+
+<header class="top">
+  <div class="logo"><img id="brand-logo" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAIAAgADASIAAhEBAxEB/8QAHQABAAEFAQEBAAAAAAAAAAAAAAECAwQFBgcICf/EAE0QAAIBAwIEAwQGBwQHBwMFAAABAgMEEQUhBhIxQVFhcQcTIoEUIzKRobEVQlJicsHRCCRzgiUmM0NTkrIWY6KzwuHwFzQ1NjdEdKP/xAAcAQEAAgMBAQEAAAAAAAAAAAAAAQIDBAUGBwj/xAAwEQACAgIBAwIFBAICAwEAAAAAAQIDBBEhBRIxE0EGIjNRcRQjMmE0gSRCFZGhsf/aAAwDAQACEQMRAD8A+UskMYBumEDIYBAJIwT1QIAGACQAAQB1ABOgAHkEAAAAAAkAABgDuAQAACQAANEdCcghggZJ7kBAEhkZHUAldA14Eb4JQJCQAAAAAAZCJAIJQAJAG4ABGRuACQhgAAAAAjJJAIJISJQBIIfQkY7ABEIncjAIGQmACRkAAgEbkgEjAwSx0ACyQEACUBgAAAAjQ7gAEAAAkAADQAAAAAJAAAAABAAAJAAAGMjsM4IyCGOgDAAAACAQABICAJHYhkgAMAAAAAAAAAdwAAAAAAACME7BhgAIAAAAAdyCQwCAAAAB2AJRBLIAJZDJIACJ6EAAkBAABgAgJAIZAAABIADAAIJAAAAAAAAAQAAAAAABCJ2DZAIBPYgkDQaQI6k9APJHYBAEkghEgAAAADYbAAAAAAABAAAAAAAAAAEdQCQEOwAAAAI7khvYAbEPAHzQAJRCJABBI2AGSkl9egAIyB3JwASgAACGT2IAABKAAAAAAAIHYkAgAAAAAEjuAOiz4AJb4APV9K9h2v33DFPVJ6tp9pezgqisK8Zpxi1mKlNbRljtjbuzzniDRNU0DUp6dq1nUtbiO/LNbSj+1FraUX2aMULoTeos2bsO+mKlOOka4AGU1iASRgAAAAnYEAED1G3iB1BIRIAAAAA2GR8h8gAgZuh6TqeuarR0vSLGve3td4p0KMeaUvPyS7t7I9Sq+wLim30qVa61XSaep8nPT06EpVJSePsuolyqT7LdeZgtyaqmlOWiG0jyAFVWE6dSVOpGUJwbjKMlhprqn5lJmTT5QGwYBJI2BPyIAAAABCJHyADAYAAAABDDYAISJwESACGSABkhDAAJx3yNgAAEAAAAAAgABjzAAACAAALtnR+k3lC2U40/fVY01KXSPM0svyWT6h4R9ivBun21Kte0Z6tX71LmWYZ74gsJfPJr35MafJv4PT7Mxvt4SPlqmpVJ8kE5y8IrL+5GfS0TWq0eajoup1I+MLSo/wCR9q6doejaZD3djYW1rFLGKNGNP8kjN5aMelSqvSozRfUXviJ24/DsdfNP/wCHwzdaZqVqm7rTr23S/wCLbzh+aMNb5w08eDyfdtxVmovF1Wkv2ZT5l9zOK4r4Z4Y1lS/S3Dum3Mn/AL+lS9xWXmpww/vySupxX8kJfDE5r9uR8jg9b4x9kE4QqXfB93UvYr4nYXOFXXlCa+Gfo8P1PKK9KrRrVKNWnOnUpycZxnFqUWuqafRm/VfC1bizg5eBfiS7bY6La6ncexLhunxJx9a0rmnz2VjF3tymtpRg1yxf8UnFfecQov5n0R/Zn0yFjwdqOt1IpVL6693Fv/h0V/Ocn9xizLfTqbNjo+L+oyoxfg7bi7VZ2VD6PCXxy+Ko14s8k9r2qUr7gyNLUI053MLiH0OeFzJ/rpeXL188Ha8SVZXl+91ht5fZHgvHWtfpnXJyoyf0S3zSt12aXWXze/pg4nT4Ttu7vZHvfiG+nFwOxrcpeDQAA9MfLgAAQGRgkAkj0JwAAAvIAAIAABgAAAEgH0B/ZRu7C20rXfo9OlHV3Wp+8qNZn9Ha+FL93nznzweoanXrOu7icpOWeuT5O9n/ABNccJcVWmsUU5U4PkuaS/3lJ/aj92680j6znKjfWMLm2qKtQrU1UpTXSUGsxf3HiOvU2VZHqb4ZqXp72fOn9oDQqencYw1m1pclprNN1/h6Rrp4qr78S/zHnGD6L9s2lPUvZzetRzX0qtC8pvG/I8QqL7pJ/I+dWvVHpelZHrY8W/Jnrl3RTIIKoxcmkk228JJZ9D2X2d+wbWNWoUtT4suamhWE0pQtowUruqv4XtTT/ey/I278mqiO5vRZvXk8ZeEstpLzeDLs9L1K8WbPTb66XjRtpzX4I+v+H+DeBeFYx/Q3DNlOvD/+Vex+k1m/HmnsvkkdBV1+/UOSnc1KUeypvlS+SOFb8RVJ/KjG7oo+KK3DvEFKPNV4f1inHxlYVUv+k1teFShNxrQnRku1SLg/xPt6et6hh/3258371/1MC9unfQdK8p0bynJYcbijGqmv8yZij8RJvmJX9Qj4uz3B9PcQ+zXgvWYTlPRo6XXecVtOl7rfzg8wfphHzlxPpb0TiLUdIdxC4dlczoe9isKfK8ZO1hdRrzN9nsZYTUvBrgAb5cAAAh5Jx5gdQRsAYwASAO4AAAAABD6gEgjIQBIAAAAAABABIAAHza812PrT2F8XR4l4WoUrmrF3dFKlXT6qol1/zLEl8z5LOq9mfFlfhLiKF2nJ2lXELmEevLnaaXjHr5rK7mnmUerDa8o63SMxY92pfxZ9j3NKdNNxk/RrY1F5XqwzjMWvmi9oPEFnrOnUqsKtOTnBSjKL2mmspr1LWop7vbGTz0l9j6FTHn5kautqdSLxUjheKMapeKoniWc98k3dNNtrK9Ga2tSxvF8r8v6GCUmdWuuGuC9UazzRe6ON9pfCdnxRaTvaUIUNapx+CstlcJfqVPPwl1XfKOilWlT2mnjxLVeSqrKJqunXNSiVyun15dbhYtnzPWpToVZ0q9OVOpTbjOElhxa6r1Pp7gimtJ9l2j2qXK1ZwnLzlUbqS/NHlHta4cco/py2p/E2qd0l3ztGf8n8j2HVYu24dtKUWko0YR26LEEjp5mSrqYte/k8x0PpMsLOshP28Hn/ALR9VencMXdalPlr3P8AdqTXbm+0/lHJ4k/JYO99sF653Wm6epZVOlKvNeEpvC/CJwRvdMqVdKfuzg/FWW785xXiPBAKmn1Iw857d2dHZ5nRADlFfrRz6kpxfRpkdyLquT9iATlLrKK+YTi3hSi/RjuQdcl5RAKsPwGNydlNFKBKJxv0GwQ0Qyp7dWl6sp5oP9eD9JJlXNL3AwTgnK8V95Tzw/bh/wAyHfH7kE7eI+ZOMrZZ9NwXJIR9J/2cdclq/A9TSKs+avpNX3Sy93RnmUPufMvuPmw9T/sy6m7L2hT0+Umqeo2dSnjtzw+OP5S+85PWaFdiy+65MVkdxPauIrelUs76yqf7O7tatvLw+KDS/HB8iKMn8MvtL4Wku/Q+v+Nfq6Uprs8o8n/s8cEU9a42vdf1CgpWGlXMlQU18NSvzNp+ait/Vo43Q8pU0TcvYw0y0mjvP7P/ALKKPD9nR4r4mtoS1iSU7W3qxyrNPo2v+K//AA9FvlnpWr3ylKSi/wAepGs6nGmvdwn8K8znve172t7u2pzqS746L1ZzM3LlfIic9lVzcYy28ZMSNapWly0ISm/I3NLh9JKrf1OaX7EXsvVl1wpUI+7owUIrphGg63HyYnF+5rqNhUl8Veaj5ReS+qNGkvhjv57ldSqo9TW6jqNOhB5a5nslnqY0nJ6RC4NNx3xFR4c0K71WbjJ28fqoP/eVntTj9+78os+Uq9WpXrzrVqjqVaknOcn1lJvLf3s7j2v8X/8AaLVoWVnVctOsm+SSe1aq9pVPT9VeSz3ODPoHSMP9PTuXlm7VHSAA3OqZQAAAAMggAhk+QA2AaHQEgEZGQCckB4C3YAwBglAAAAAjuSQ/QAkbEY2GACQAAB6gfIA7X2c8dXXDlWNldVJ1NPcsrG7ot9WvFeK+4980Tiu01K0pzVaFSE1mM4vKZ8nGy0LXNS0Wt7ywuHBN5lTlvCXqjmZeArPmr4Z6rpHxD+nSqyOY/f3R9XVq9KcW4yWGa+4mu55NoftOt5U4w1GlUt5LrKPxw/qjqLTi/Tr1J0LylU9Kiz9xwraLoPUke8w83EyEnXYjpK01LO5jKOJ5jsvDsayWr0nHmU39xbhrNOVWNOHNOcniMIxzJ+iRrtNHZjFNcNG0v7ejdWlS3uKanCrHkmn3TN5xLDOkUYLZcniW9H0i/u6and0Va032lvP7l0+Z1dKztuSnGpShW5Fhc6z+BaPjRo3SUZqXufMPF+ga/wAQcaXdPSdIvLuNONOkpwp/AsQWfiey3fibbQ/YpxBdNS1S/sdOg+sI5rTX3YX4n0pyRnFR5VhdElshSs452jg6Sz7FBRjxo8rPoWLO2V1vLbPJNH9iPC9CKeoXmpX8u6U1Rj90Vn8TqbD2ZcD2iXuuGrOpJd6/NVf/AImd7StEl9kyqVmnvgxu66fmRsRxcOn+MEcna8L6FbLlt9D0ylj9m0p/0MyOl28ViFpbR9KMF/I6aNon1ii7Gzh4IjU37lvVqj4ijkauj21RfWWVpPP7VCD/AJGtu+DuH7tNXPD2lVU9nm0gvySPQlZU/AOyh4BRmvDKu+l+Yr/0eQ6j7KOB7r7XD9O3ePtW1adN/cnj8DldV9h2g1MysNV1Ozf7NRRrR/k/xPoGdhF9jGraYuR/D9xdW3w8M1raMK2L3BHkGjf2cNApqE9T4h1S7bSbjQpQor73zM67TPYf7OLKK59CqXkl3u7upPPyTS/A9RoWqdOOU9kvyL0bVeBpSyMmx8yPmt2/UaXg4qx4A4KsFi04S0Sn5/Q4yf3yybeho2k0Y4o6Pp9NLpy2lNflE6JWqx0RKt4rsjE67ZeZMxaZoZafaNb2Vo/WhD+hg3nD2i3Kf0jRNLrePPZU3/6Tq3bx8C27deg9Kxe5Haecal7M+Bb1P6RwjpOZdZUqPupffBo5LWfYLwPdqTs4alpkn0dG554r/LNP8z2+dsvD8CxVtvCJKnk18xkwto+Xte/s86nQU56JxBbXSW6p3dJ0pPy5o5X4I5/hDgnjPg/2i6De6noV3Tt6V/TjO5o4q0uWXwvMo5wsN9cH1xUotfqmLUjKOcLHi0Zf/K5MYuFnOyzsetHDccwxZzaaeI9/Qz+FbW30HhCx0+xpYq1YOrNRWXKc3zSfq2za6rpVpqdCVK6pyxJNc0HiSL1GhU0+3j9DoqvOEVFOUviaS+7sceuWk1vSNdJ72a+24fuLqp7/AFKo4Q6+6i936s3VJW1jR91QpwhFdonK6hxnQtrl219WlbV1v7uouV/c+xr6/GVhKW1zFr1Mqkkv247/ALJU4x8HW3dxGWdzXV6ySeTidS4/0m2i3UvreH8VVL8DiOIva1YKMoWMqt1N/wDDXLH/AJn/ACREcTJyJajEPun4R6Tr+v29lSlmceaKb6rC834HhXtE49q6m6thpdZ+5nmNavF4513jHwj4vv6HM8S8UarrtSSuq3Jb5z7mnlR+fd/M0fboen6b0WNHz28sz1065kG33ZAYO+ZwMjuASAAAQwGOwAHzAADJAfQAhgdiACpbAAAAAAAAAfIAAAAAAfIAAAAAE9yCQQOm6KqcJVasYQpynUm0oxistvwS7nQ8FcHazxZdunp9FU7aEsVrqqmqdPy/el+6vng9/wCA+AtE4WpwqW1F3F9j47yqlzvxUe0F5LfxZz8nNrp48s7/AEroeTmPuXyx+55pwL7INa1KNO81+4q6VaSw1Qi83E16dIfPL8j23hjhXQ+Hbf3el2NOi2viqyzKpP1k9/5G1opRikyuU12ODdkyufJ7/C6fXiLUdt/chpJ4XQu098FhsuU5YMKN2XKNhQgljJl04rsa6lW8XuZNOuvEzRaNGyEmzPi0i7GojAVXzKve79TIp6NOVbZsFVWCr3sTWuv5lP0jzLd5T0GzaxrIn3iZqvpKX6xKud+v4jvKvHZtY1F3Kqk17uXoaxXK8WKlz9XJZ7EufBgspfazqLea92vRFfvEuxhUKqdKL8UiXWS2bNL1EfN7n+5L8mW6hS6hhyr+bKXX8yPVRj2ZvvWPeLwML36/aHvc9yVahszHMtzlHG5je9XdoOqvIeoiNlVVJ9Ohi1aSaZdlUyWqk0kY5afkGHVpNdNi1zY2ZkVppmHUe5o2qPsUfBreJ9B0fiKwlZ6xYUbyj2U1iUX4xkt0/RngvH/sPv7V1LzhS6qXtHd/Qrip9bFeEJ9Jejw/Nn0S5LxKZKLi8pMY+bbjS+XwVUu3wfCl7aXFjeVLS7tattc03y1KdWDjOL809yyfY3HfBOgcXWnutUtcV4xxSu6Xw1qXpLuvJ5R80+0b2fa3wbcOpcQ+l6bKfLTvaUfhz2U1+pL8H2Z67p/Vqsn5fEjZhYpHHbAIM7H4MgfQgkgEgAAAZAADIJwACCUCMAgkPoAwSQEAgCQAABnHYEdQCeoQXUAAAAAAAAAAAAAeSfkejey/2aXPEfu9V1f3lppOcwS2qXP8P7Mf3vu8TYeyL2a/pRUde4hoSVg8StrWSw7jwlPwh5d/Q92pwhCCjGKjFJKKSwkl0SRxs7qHb8lZ7PoXw76urshceyLWmWNpp9jSsbG2p29tRjy06VOOIxX/AM79zMjsURKjhNtvbPewhGC7YrSK+YjPmUgE6LiZKlh9S2mT3JKNF5T3LkavgzH9Cd0TsxuKZlqsHcY6MxctEZeNy3czH6aMp132eSmVZ4MRyZS5epHcyVWjK9+/ElV34mE5BzY7mPSRnq5a7sTuvge/Zmv58dyitVXu5ehDkzDbSux/g7+lU5aFPf8AVX5FMq3zMdyxRp9vhX5FpzficmVr2fFr3q2X5ZkOq34lHvX4ljmDkU9RmLZf96/Fj32PD7zGc/Mocx6rRHcZn0h//GVK5ffc1/ORz+DLLIY7jYu4T8i3OsvFswHUfiUyqPxJd7J7jJqVCzKafUsuoUuXmY3PZGy65FLm13Lbl5lDkY2yC5KWTGvLahd21S2uKNOtRqxcKlOpFSjOL6pp9UXGxzER2ntEHzz7WvZFV0mNXW+F6VSvp6zOvZrMqluu8od5Q8uq80eQ9ejPuTm6fyPEPbV7LIVFccS8L2/LNJ1Lywpx2kurqU149W4/NeB6zpXWO7VVz5+5nrt9pHhXcP1GEGenNkgZ8gAAAAAAAAQMkJgE9iexGQANyV6ggAkMEMAABAEoAAAMAAhDfJOwAAABBOD072M8AfpyvHXtZof6Loz+poyX/wB1NPv+4u/i9vE572YcH1eLddVOqp09OtsSu6q2eO0Iv9qX4LLPpyytaFrbUrW1pQo0KMFCnTgsRhFLZI5PUMz012Q8nrfh3ovry9e1fKvH9lyK7Lp0wVpeZKhjcnY8+3vln0WOktIgjIZBBYqJSJii7Tp8z6bFkUlJItxi2y7Gm8IyKdHPRGRCht0LKDNWd6RhKk32yT7pmwVF4IlR8S/pmF5Br5Qa7ZLcovwNjKl12LMqXgg4FlcYMo4KGjMqU3hox5x67FGjLGezHkill2a3wWpFGZU9lEn4Fm5nim/QuSMW8limyH4Fi3B/g9Aqt+6pfwR/JFlsyLhfVUf8OP5IxW8bHHuWpM+F5P1Zflhsob8yG9ilswNmvsmUilyKZMpbK7BU5FPMUtlLYTCK+bzIci25FLkT3DZW2skORbcilyJTBccvMhyLbfcjmJTJLudiU8lvmJizJFArayU7p5Ta9C5FZJlT2yZ1WTo8E9u/s5jb+/4s0C25aDfNqFtTjtT/AO9il+r+0l069MnirPt6rFOLjKKcWsNNZTXdNd0fMftq4F/7K6yr/T6b/Q17J+5xuqFTq6T8u8fLK7HqukdQc16Nnn2M9U/ZnnjQJwMHoDMQAASCGwwAQSvAIkAYGAH0ADZA7EAFQwAAAgAQAGAAAAAAASMGVpOn3eq6nbabY0nVubmoqdOC7t+Pl3b8EY6Pb/7PXCioWc+Kr2GK1ynSsk1vGn0lP1bWF5J+JrZN6phs6PS8GWbkKtePc9E4J4ctOGeH7fSLRKXIuatVxvVqP7Un+S8EkdJSpbE2tFya2NgqPLDCPLy7ptyZ9Rh2UQVcPCMCdPC3LMlgy7jGWYdR7mNo2K22UhILd4L1KGxCMspaRNGDbRm0KOUim3p5w8GwoU+mxmhE5992kRSo46oyYUvLYu0qexdUTOonNnc2WFR8iJUvIyXHxRRJdkT2mNWN+5iypeWSxUpLstjNksLLMS/r0bSm6lWail3KySM1c23pGLVpPGcZMWpSaW6NDrHHem2lRxg1Jr9pmqh7RrOpPHu045x3MTaN+NVi8nVThvuY04GPpfEWmal9mooS8GzZVKaceZNOL6NPJRpGaLceJGvmtzA1B4gzZ11hNdGabVp4ptmOXgzN7g/wem3Lzb2+Ovuo/kjBn1Mu5f8Adbb/AAo/kjDkzk3r5j4blfWl+WUtlDYb3KZM1WjWEnsUZEmUSZQbJbKJMhspbW5A2HIhyKWylsAq5mUykUtkZLAnm2HMUNlDluSgmXlIuQluYykVxluZ4PksjY0d2ZUKeUYVvLp6mytnlYZ1KYpoyx5MO5t2t+5oeJtEstd0W60fUqfPb3MOWTX2oPqpx/eT3R2dSjGUNkae+o4fmWnVKtqcSJR14PizivQ73hviC70bUI/XW88KaXw1IPeM15Nb/ejVH0X/AGgOE/0xw+tds6Tlf6ZFuokt6tv1kvWP2l5cx86vHY9bg5SyKlL3NiEu5EAndIg3S4CAAAAAIYJABARIxsAAAAMgAAAAAAAEAnsQT2BJueC9CrcScTWWj0uZRrT+umv1Ka3nL7vxZ9Z6ZaUbe3pW1tSVOjShGnTgltGKWEvuPJf7OnD/ALjS7viGvT+su5e4t21uqcX8TXrLb/Ke4abQz8TPO9Qu9SztXhH0PoGIsXF9WS5l/wDhmWdDlgti5cYjF4ReS5Ysw7up27mo+EdKtucjBuZbsw5PcvXEst5MfJryZ1q1pFcFlmXShvsY1LdmfaotEx2y0jKt4LK2NhRj3MW3ijNpmzBHHvlsvRWEVpblCZUpGVGmyZdChIqb2LUm0GIosX9xTtbedao8Risni/H3FV5f6lHTNMhOrcVZcsIQ8fL+vY7n2o6q7LTHGMkmouTPFrfUaunaHc6rRi56rqdZ2lo8bxjnEmvNt4KQh6s9PwjZvu/R46sS3KXgsalS07TbuNC/qV9Y1Wbw7S0bcIvwbW8n44LtbTuIVRVb/wCn99TotZzGMubHpnJ7T7MeB9P4b0WNxWiquo1o5uLl/bm+6T7RXTHfqbe+VJ1Pq1jwkmZncoL5UaVWBZkPuuse/wCj55stUjRuFRhVr2Vwtnb3UXF+mXujrtE4zrWko0K83CT6Qm9pej6P8DtOJdI0vWrd0NWsqV1FL4ajWKkfSS3PK+IOC9V05TqaTOWrWCWZW9RJVYLy/awY+6m7iS0zZ9HOwfmrfqR+z8nplrrdrqEftKFRdU2Y2prKaTyeP6TrF1bVuS3qOooPEreu3GcPJPr8md5ovElteUXTlNxqRXxU6ixNfLv8jBdjShz5R0MXq+PfBxXEteGe7XkcWlv/AIUfyRrp5wXKeqW95aUuSS2ivyLNSXXG5w79OXB8fyfrS/LKG9ymTQbKGzTZriRbk8FUpFuTKsqRJlLDZS2UAZRJiTKX3JSDGSlshlLZOgVORQ2Q2UORdIFfMVRnuiy2QpGWCLI2VvUNrZ1E2smgoVMSRs7Ss01udTHkZYs6KGJQTMS+ocyfiV2lXMVuZM4qUHnc6Tipoz62jlLuknzRlFSTWGmtmn2fkfJntT4Z/wCyvGF1YUov6FV+vs2/+FJ/Z/yvMfkj7D1Sjy5Z49/aC4f/AEpwh+lKNNO60qXvdusqMtpr5fDL5MdPu/T39r8MxwfbLR86Z8CCcb7EHqjOAACQAAAAAAO4AADBDAJQCAAWAAAAAgAX7C1r317b2NtHmr3FSNKmv3pPCLPRnoPsE0j9I8cRvpxzS02jKtutud/DD82/kYr7PTrcjawcd5GRCte7PoDhnS6OlaXaaZbrFK1oxpR88Ld/N5fzOxsabjTWEabTKSck/wCR0FJckMHmI8vuZ9Nv1BKEfCKbieE14Gou6uZdTNvKmEzT3E853KWMzYtfuWqk8tluLfyKZS3ZMOhgOlrSMqjjKNhb7dDXUexsKLXZmSBp3bNjReMIyoSMGnPoZEJmzHg5Ni2ZKlgqU0Y3PhdRzZ69i+zD2GS54WexanPZstynsW51NuobJjDk8x9s1aTozjl/YSPNrTFTiDg20lvTg/etPpn4pZ/BHoXtdfNRqryR59pe/GXCv+B/6JCh/JNk9UX7mPH+z6LdbGn0YZx9WvyNVcVTLuJ8trSX7i/I1VWeWa8pcHUpr5bKKssoxKtNSeU+V+JenLLLbeUYjdjteDQcQ8KaRrcHO7ouldJfDc0VyzXr+0eccScOa1oa95Wpu/s4vMbmgnzQ9V1R7FOeNjAvazhTfhjdeJmryZ1r7o5+d0ijLi5a1L7o824c9oV/Zygq9SV3brb3kdqkV59pfgz1bhjjLT9VoKdK4pzXRtPDT8GuqZhce+yzRNYSu9P/ANF6jOnGfvaMfgm2l9uHR+qwzxbXtF4j4P1CM76lVt98Ur23k3SqfP8AlIxSpxstvsfbL7HyO6uLm4p8pn07CtColKLTT8GJNHhvCXtJrW0oUNVaUdl7+C+F/wAS/V9VsesaRrtnqFCFWlWpyjJZTTyn6PucfKxLaHqaNOcHF8m4kUSZHOn0ZRKRpMxktlEmGylkaAbKZMNlLZZIBstyZMmUMlIBsocg3sUSkzIkSS3lEZKWylsukSXoz3M61q+LNXzPJft6uGbdMtMvFnTWNbpubi3mpRSOWs62JJ5N5ZVfM61MuDPF7K9Ro81NtLyOU1S3p1YVre4gp0asJU6kWtnGSw19zO1qLnpvJzer0eWecdymRD/siLFxs+L+KdIqaFxHqGj1U82leVOL/aj1i/nFpmsPV/7SGkK34hsNahHEb2g6NRr9um9v/C19x5Sz0+Jb6tMZGWL2iACOpslhkkjclAAAAAhvcMAEroMAAAAAAAbgAYBIA6I97/s6ab9H4VutScfjvbppN/sU1hfi5Hgj2zLskfVPsz0/9G8G6PZtYlG1hOeP2pfG/wDqOZ1Oeqtfc9N8L0qeS5/ZHe6TT+FM2VWSUDE02OKeS5dz+F+hx/ET1lj7rDXXs+u5rKs8sybyeZM19WRrTfJ1seOkG1krg+xY5tyuEihtNGdQ6IzKLSNdRkZVKeDJFmlbE2VOfky9GfTc19OfTcvxqbdUZ0zQnAy+fcc+5jc4dQnuMXYZEqhanW8yzKoWatXCyQ5F418nnntVqc1Cq/Q4LSnnjThnyo/+iR2vtMnzWtX1Rw+gPm454bXZUf8A0SMuPzXM1+rLV+Oj3y9n9RTXhBfkaupIzr+WKUP4UauUjUkdmqPBMmW5zwRKfYszkVNmMRVltk19+80mZcmYd7jkZWXgvNag/wAHpF7LMKDX/Bh+SMG6t7e8ozt7qjTrUaixOE4qUZLwaZk3Evq6S/7uH5IsJ+eTi3SfftHwTKf70vyzyzjP2QUKkZ3nCteNrVe/0Oq26UvKMusfR5R5lSudf4S1WdrXpXGn3CeZUKsfgn5rs15o+oVLBruINH0rXrB2erWdK6pPopr4ovxi+sX5o6ON1SUV2XLuiRC72l4PM+E/aZb1nC21H6iq9lzP4X6S/kz0Ow1O3vIJ0qkW32z0PIOM/ZLqWnc93w9Ueo2q3dvUaVaC8n0mvufqcloXE+r6HdOg5VWqb5Z29bKlDHZZ3XozYs6dTkrvx5f6LSqjJbgz6YjJMls4DhDjuy1OEac6nJVS+KEtpL5d/VHbULmnXgpwmpJrrk4ltM6nqSNaSaemXmylshy3KZMogJFDJbKWzIkCllMiZFEngukSimXqUyZLZbkzIkCXIqpywyxKRCmXiWRt7aqttzfabVykcpbVPiwb/TKuds9To48tmaLOmpNOCS7o1esw2zgzrap0Tzv5FnVY/Vs35rugZZLaPGPb5pn0/wBn11XUc1LCtC5i/COeWX4S/A+bZH2HxNYx1LSL7TprKubepR/5otL8cHx44zi+Sa+JbP1WzN7o89wcPsRU+NEYGADsmQAAEgNgAEeoJwAAAAAwAAAAACdsDIQBkafQd1f21qll160Ka/zSS/mfYGnU4wlClFLlh8K+Swj5X9nVD6Tx5odHGU72En/l+L+R9W6YuaeTh9Vl88Ynt/haGqJzOis9qWfIt3ssJ7l2gsQ8mYd9P4TnyfB261uZqbyW7fmYM5bmRdT+J7mHJmrJ8ncqXBVzeG5VGRYyVRbKmfRmU54wZFOZgQlgvwl5lkzBZDZsKdQuqp6GvjMrVQyqRqyrM5VfMe8yuphe9l4oOs33Ldxj9Iy5T26sxq9TYtyq7fayWatROL7lZMvCvk4T2kTzZ1n5o4rhaalx5w9v0ov/AKJHY+0R506s/FnFcIPPHmhP/un/AOWzZxvpzOV1j/LoR7vqE8047/qo1s5mRfTzFehgOXiacvJ6CqGkVSZbkxJltyKmZISbMW73pS8kX5PYsXD+rfoyJPgi1ftv8HoNZrlpb/7uP5IstlVV/VUv8OP5IsORwrH87PgOT9aX5ZW5FLkU5KclDAV82djnuLuC9B4opN6hb8lyliFzS+GrD5915M32dgpGSu2dT7oPQUmntHzzxh7PuIuF5O7pKWoWEHmNzbpqdNeM4rePqsojhfj2/sOVXc53FL9uLzNLzXSX5n0T7x/yOA459mWia+6l5p2NK1B5bnSj9VUf70P5rD9TtVdSryF2ZK/2bCtjPiZe4e4ysNTpxlGtDfun38H4HS0q8KkU4yznwPm/XdE4j4Pv4u/oVLfLxTuqT5qVT59PlI6rgzjydFwo38/drpz/AKj9e8fyIyOmaXfS9oiVPG48o9rTKWzX6TqlG+pRlCSy0n16/wBTObOX2tPTMAky3JhsolIyJE6Iky3J4Jky1Nl0i2iJyLfPhiT2LeXkuuCTMt6nT1N1plTc52jLf5m402eJp+ZtUPTLx8nX2VRuOM7YLt7mVMwdOqfD8jOr70vkdRcxNhco5e+XJWy10Z8i8cWf6P4x1iyWEqV9VUVjs5Nr8GfXmpr61+rPlz200Pc+0rVcL/a+7q/fTj/Qy9Klq+UTHX5OMBJB6EygMAFgAOwAYQAAADywBkdyO5IAAAAJ2IJQB1/scp8/tG0rO/I6k/upyPqDSscy8z5k9iv/AO4lj/hVsevIz6Y0mW8TgdTf7yPf/DUf+C3/AGdHBpU1ua7UZbY8jMhNqCXc1uoz3NGXg69EfnNVcv4n0MSckXq73ZjSeDVZ3KlwTlExZazuSmQZzIhIuxngxFLYrUyUUlEy1Mq955mIp+BKqMnZhcDJ955fcPebbGP7x+Cz5kOROyvYZDqeZaqTyi25lucthslQ5OQ9oT/0ZVycTwa88d6JntSf/ls7P2gP/RtVnEcESb480b+CX/ls3cX6Uzz/AFn/ADKD229nvgw3Iu3cjFnI0melguCqUvAob2KXIjmKmRIlssXD+CXoy5Jliu17uW/YPwUu+mzv6j+Cnv8A7uP5IstlUpfV0/4F+SLbZwp/yZ+fsl/vS/LJyQUtkZ2KGAqbKeYhsobaAKpSY5vMoGcEkldWjb3VvO3u6NOvRqLE6dSKlGS80zy/jr2TUJQqahwnL3VRZlKxnL4JeVOT3i/J7eaPTXMiVZqOEbWNl20S3F8FoWOL4Pnjg/ie70DUfot0qsaEKjhXoTWJUmuuF2a7rue8WdWNxawuKUlOE4qSknlNM8l9vOmUKOp2Ov28VGd1m3ucfrTiswl64TX3HYexG/lqHCNS2qScpWVRwWf2H8S+7LOvn1wspjkRWt+TPalKKmjrJS7FuUiau0mizKWGcyJgRLeS1JkykWpsyotoplIt824nJFpywToGRTlhm00+fxx374NLCW5sbCT50Z6fJeJ2OnT+BL5GznLNL5Gi02phI2zqfVfI6kXwbC8Gj1Xaq/U+a/b7BR9oEppfbsqMvmuZfyPpDVp5qs+c/wC0H/8Are2a76fTz/zzLdOf/K/0Y4/yPOSOj6k5IZ6UzkjxIRIIHoB3AAIeAwCSRgAAAAAAAABAdgQdj7HJ8ntD05/tRqx++DPpTTJ4a+8+X/ZlW9xx9o83snccj/zRa/mfS9jPGPE4HVOLUz6D8Lvuw5R/s6aNVciZrr2eX1Ea/wAJi3NTqc6UuDv016kYleW7ZizkXa0stmPJmBnWgTnxZGSjmeRkgyl1SKuYsZJ5gPJf5hzlnmHMCriXucOZZcmRzE7I7S+5FM5FrnKZSyQEjlePXnTKpw/A0v8AXzR35SX/APnI7Xjx50uqcNwK/wDXvR/83/lyOjifSmeX61/nUfk9puX8XUx+YruG+YsZNA9VFcEtsp5g3uUNkaLaJbLNf/ZyK3Iorv4H6B+DFd9OX4O7b+CH8EfyKcjP1UP4Y/kUcxwZfyZ+fMl/vS/LJZDYbKJMqYCWU5DZGSSUQ3uGyGyzVqcpZLZJclPBj3FeMYtuSWDXalqlC1i3OpHOPHc804z9otC1lO1tv7xc9FRg+j/efb8zbx8Sy56ii0IuT4LHty1ajXpafptOXNN13Xaz0jGLWfm3+B1f9nm2qQ4e1a8mmoSqxhF+ajhnjVjb6xxPxBBRhO6v7qSUVFfDFdljtFH1Bo+mW3C/B1noVCSlKlHmrz/aqPdnazFGjGVG+TZmuyHaY1eX1j89yxKSFWeWWZSORFGuiqUizOREpFqUzISTORZb8xKfmW29wSXoS3M+yliSe5rIywzNtamZYwvHYzV+SyOp0+quVbm0dZcj3OesauO/oZjuW11N6M9Iyp6LWozUqnU+d/b9Pm46pxX6lhS/FyZ7/c1OabZ86e22t772iXsc/wCyoUaf3QT/AJmx0v5slv8AoiPMjifmMbAHpjOEAAA0R5EtkAADA8gQSAAAAAAAASAACDP0C5+h69p92n/sbqnUfykj6koTUZvD6PY+TcvDaeGt0fTmgXqvNIsb1PavbU6nXxisnF6tH+Mj3HwhZtWV/wCzo41dluUVqmz3MONTYSnk4rZ7WMNMVJbvJak14icsstSZjZtxRVkNrBbcvAcwMhXknJbyMgFzJDkUZIbAK+Z+IyUZ3I5kBouZIbKHLzIb2AOY46f+i6pw3Aj/ANedGfjKX/lyO345f+i6hwvAz/130b+OX/RI6OL9KZ5Prf8AnUfk9nry32LDZcuGuYsNnPPWR8EtkMjJGfMEhlu4a92/Qqb3Ldzj3bz+yyH4MN305fg7tP6qn/BH8kUtiD+opf4cfyRS2cGX8mfnzJ+tL8slspbIb8yhzS7onRhK28Fuc8b52LFxdRppuUkkjleJeLbHTaE6lSvCMI7OUpYWf5v0MtdM7HpIJN8HS3d7SoQcpTS/kcRxhxzY6XSalcJTkvhit5y9F/M824m4+v8AUKk4admlTbx76a3f8Me3qzWcL8Ka7xVfP6BbVrlzf1lxVb5V/FL+SO5R0uNa9S96RsRo1zIp4j4r1bWZzjTnK0t31UZZqSXm+3ojYcDezzW+I3GpSt3a2b3dzVi/i/hXWX5HsPB3sp0Lh6MbnWZR1K9jvyyX1cH5R7/M6y7vYwj7uiowilhRisJFruqRrXZjr/Zd3KK1E1HB3Dej8G2bhYQVS6lHFS4nvKXz7ehl3l060nl5MatXnPqyw5+ZyXKU5d0ns13Jy8l2Us9y1OXXcolMtymZEEJz8y3KRTObz0LUpliSuUlgo5ty1KZHNuCxkKXTcyreS5ng18ZGTRnhrsZIvRZG7tquO5lOrldjU0amO5fjPzwZXPgtsyubmbWT5o9pNyrvjzW68XmP0uUF6RxH+R9HOtGlCdab+CnFzk34JZf5HyteV5XV3WupbutVlUfnzNv+Z1uiR3OUi1XksgA9GZgAMAkAAAEMkgEEgZAJD9QO4QAAAAAABKPcvZJqH0rgu2p8ycrWc6EvRPMfwZ4Yei+xLUvdaje6XOWFWpqtBfvR2f4P8DQ6jX30t/Y9B8NZKpzUn4lwexQqFfOYcJF3mPMs+porlItuW/UplIpbKmVFefMjO5bz6ktjRcucxOS1knmI0CvmDZbyHLckFbkUtlLkMjRJVnzIbwUtlMn5kaBzvG7zpczhOBn/AK8aN/iP/okdzxr/APjJnB8Dv/XXRv8AGa/8Mjo4n0pHket/5tD/ALPZ7h/EWWy5X+10LLZoHrV4Jb2KW/MjJBAZOdy3cP6qXoypss3MvqpeGGQzBd9OX4O6jLFCl/hx/JFDmkupbdRK2pNv/dx/JGo1PWKFrFuc1nsjjem5SaR8ByfrSX9m3q1YpPLNFrOvWtnSm5VYrlWW2+nr4Hn3FvtHo27qW9q3cVls4U5bL+KXRei3PNtR1HV+ILtUq0qlbnlinb0Yvlz4Y6yfqdbF6TOXzWcIrClvlnZ8W+0iVaU6Olr32+PeS2pr+cvyOLsrPXOJ9WjTo0rnUbuXSMY5UF+UUem8BexDVdShT1DiaqtMstn7nP1sl59o/iz2HSbPQOFLH6Dw/ZUqMV9qpjLk/Hxb9Tenl4+Gu2lbZl7oV8RPNeCfYrb2sKd/xbcRqP7UbSk/hXq/1vwR6TG4stMtY2em29O2owjiMYJLYw72/q1pNyk235mBOTbyzjX5Nt73NmCdjl5Mm4vJ1XvJmJKecvJRORQ5GJLRjJnLCLM5ic9upZnIuiSqUy1KZTOTLUpeZkRKKpzLc5lE5FmUixYuuZTzFpzEWWJMmDyzJpPxMOnkyqbG9BGdRl5mRCe5hUzIpPfqRKRLZqfaNf8A6N4E1WupYnOj7iH8VRqP5NnzqkksLoj1z29akoafp2kQlvVqO5qpfsxXLH8W/uPIz1nR6uyjufuZ6l8pSAPkdUyj5gAAAAAEEsgAMnqAAPEAAAAAAAAA2nCupy0jiGy1DPwUqq95/A9pfgzWbj5ZKzj3RcWZKbXVZGa9mfS9OaaTjJST6Nd0XFPzOO9mmr/pPhihGpPmr2n1FTPVpfZf/L+R1MZ+Z5K6twm4s+zYOTHJpjZH3L/N5lLkUNoZMBvIrz5jmLbe45iCxc5hzFtyI5gSXOYcxb5vMZALmRkt53HMCU9lzJRJkORQ5bgGg41f+i6r8jgeCpY400X/APsf+mR6BxfF1NMqRXXB5xwlP3XF+jTnsleRi/nlfzOlifSkjx/XXrLpfts9wrv4tyxJly4l8WCw2c49fHwGxzFEpJdzFuLqFKLcpJEefBEmkZM5rHU1eq3sKUJJzXgaXXeKbW0pSbrRiuzfd+S6s4TWOIbvUHL3Up0IP9ZrNRryXSPqzbpxZ2fg4HVOs4+NBx3ts9V4o48tNPpRoOq3UVNJUqa5py27Lt6s8r4i4p1TWKkqfO7ag3h06csyl/FL+SL3BXA/EnFtyqWl2UoUZS+O5q5UfNuXWTPfuBvZhwpwdyXWqNatqkd8yXwwfkui/Fkv9Lhc+ZHyG6cFNy92eM8AeyfiPiiUK1ShLTdOW8qtWOHJfux/mz3jhLhXhPga3S061hd3yWJ3NX4pN+v8lsbLVdaq1l7uCVKkvswgsL/3NFXrtvr+JysnqNt717GrO1y4NrqesV7qXx1Mrslsl8jT16rm8uTbLUqniyhyRpJN+TEVSl4lDkUyl2LcpFkCZyLbl5lM5MtSkWGyqcizKREpeZanIukSTKRZnNIicyxUmXSJKp1C05lEpblDkZEiyLqkVxe5ZTLtPsSyTJpGTTMakZNPoUZBlUy9S3kseJj03uazjfWFoXCt5fRaVdx91Q/xJbJ/Ld/IyVVuyaiglt6PIPaRq36Y4wvbiEuahSkrej5xhtn5vLObCz3eSGe5qrVcFFexuJaWhncAGQsAAAAAwCCMblWCF1AJAHTqwAAAABnyAAAGPHIIJZBO3mQAdT7NdY/RfEMaVWfLb3n1VTPRS/Vf37fM9kjJ5PnOOU8rbzXY9o4I1taxodOrUlm5o/VV1+8ls/mv5nG6nR/3R7r4U6iucaT/AAdQpbdQpGOqhUp+Zw2j3qZeyRzMtc45vMguXObzJ5i1zBSBYucxKkWuYcwBdz5jmLXOOZEELguORS5FDkRzbAlss6hQVzbTptfajg8l1+1r6ZqvND6ucZqtSl2ynn80ewOSe3Q0/EnDtDW7Vwy6dRbwnFZcX4/+xtY1yrlz4ZxOs9OlmU/t/wAlyjJ0HiC31mwp3NOXLNr44Z3jLumZtW6hDrJHkd9p2r8N3P8AeKVeg+ka9L7E/n0+TMW54hv5x5f0hledJN/ngzvC7nuD4OZX8RumHZkQakj07VOILW2pSlKrH4erbwl8zz3X+LK95zQsvsZ/2s9o/JdWaOlb6hq9zGNKnc31RvEU45XyS2R6bwh7JKs4Q1Diu6VnRe6oJ/WSXoZFTVQtze2alvUs7qL9OiPbH7nmmlaZq2uX6p2NGvd3MnjnxnH8l8j1nhf2Y6ZpFKN7xXdKpcfajZ0n0f7zOuVbTNEs/ofD9pC0ppYdRf7SXz7fI0F7cTlGblNtvL3Zhuy5TWo8I28boFVVbstfdLXuesq7pWGm07Owp07akoJYprG2DRXNzJt75IuK31VNt9YR/JGDUqZyeae5SfcfJsn6svyVzqN9WWpTKJSKXLYnRhKnIpcsdyiUiiUyyBW5bluciicy3Oa7slIEzn5lqUimcyzKfgZEiS5OeCzOeejKJVF1b9EixUqZ7l0iUiupPzLEp+ZTOfmWZT8y6iWRccskZyWlMqi/IukSXol+mWIMvU2/EgGVTe5kQZjUjJp4K6IMil1PJ/bHrf03WqekUZ81Cwz7zD2lVa3+5YX3noXFOs09B0G41CWHUiuWjH9qo/sr+b9DwOrVqVq06tabnUnJynJ9W3u2d3pGLuXqP2M1UdvZTkgA9EbAAAAAAAAAAAAAIZJABPRAhk4YAAAAAAAA+QQAN3wbrUtF1eFeTf0ap8FdL9ns/VdTSErqUnBTi4szY986LFZB8o98p1ozipQkpRazFp7Ndmi4pnn3s51/npLRrqp8cF/dpPuu8PVdV5Hbqr5nmcjHdUmmfWumdQhl0qcTLUyeYxVUXgVKaNTR1lJGUpeLHPuY3MVc5Gi+y/zb9SeYx+cOZBJf5g57FjmHMToF7mI5i05kc4BeciqnWcHlGO5lLn3BBuKd/bSpundW9OtBrDjNZTKadhwTKp72twzZ1J+rS/A0/PuUupuXjKUfDNe3Hrse5I6hazY2FP3ej6ZZWC8aVNc33s0t7qde4qOdSrKUn1beWa9z8yGyG2/JMK4QWoovuq5dWY16/qZPPZkOeCxdVM0pejK6MV7/AG5fg764qP3NHf8A3cfyRjOT8SqvL6mj/hx/JGLKRydcs+D5HNsvyy85eZS5Y7lrnKXMlIwFcp+ZQ5ltzLc6mEWSBXKfXctTn5ludRFidQyqJKRdqVCzKp5lqdTzLM6hdIkuzqFipULc6hYnUyXUSyRcnU26ltz3LTkQnuZNF9GRFlyDZjwe5epkaJMmPYv0zHpsv0ipRoyab3MulvsYcOpyvtL4k/Rlg9Ks6n98uYfWOL3pU3+Tl28smxRjyumoomMdvRyftL4hWtaz9HtqnNY2jcabT2qT/Wn+GF5epyg2YZ7CmtVQUUbUVpaAAMhYAEbeABIYwAAAAAAQ8AE9iEThgAgkAAAAAD5AAAAAAAAgqp1J0qkalOcoTi8xlF4aa7nqPCmvQ1eyxUajdUkvexz1/eXk/wAzywyNOu7ixu4XVtU5KkHs87Nd0/I1snHV0f7Ov0nqcsG3f/V+T2aFTbqXFU8zQ6FrFvqloq1JqM1tUp94v+nmbONQ87bW4vTPpuLlwugpQfBmqoTzmIqiZPvDA4m/GxaMvn8x7zJiKp5j3m3UjRdTMv3g94Yqqeg975kE96Mpz8yn3nmYzmxzBDvMj3nmQ5mO5j3hOiO8vubI5yxz75XQhz8wVcy9zkObZYcylzJ0Uci85mNdz+B+gdQx7uf1b9CUjXyZ/tyPQKtT+7Uf8OP5IxpT8y3Wq/3ah/BH8jGdU5Xbyz4ZkL92X5Mp1N+pTKr5mJKqih1fMsoGDRkzqb9SxOoWJVS3OqXUSyRenULUqnUsTqlqVTzLqJYuTqPxLM6hRKWe5alLcyKJJXKb8S25FEpFHNkt2kouZKky0nuVxZJOy9Av02Y8HsXoDWydmVTMikvBGNSZb1bVbTSNPneXcvhW0YL7VR/sr/5sWrqc3pFWmOJ9ct9A0x3NRKpXqLloUW/ty8/3V3Z4zfXVe9u6t1c1HUrVZOc5vq3/AE8jJ13VbrWdRne3cvia5YQX2ace0UYB6jCxFRDnyzYhDtAAN0uABhgkBeg9QAAAAAAAMkE4YAAAAGwBG4BIHcAAAAAAAAAAAnbBABBk6de3Gn3Ubi1nyzXVPpJeD8j0LRNYoalb89N8lSOPeU31j/VeZ5qy5a169tXjXt6jp1I9GjVyMaNq/s6/TOqWYclzuJ6xGtlbMqVXzOW0XXqd7FUa2KVyl9ntP0/oblVdji20Sg9M99idRhfFSizYqr2QVQwFVXiypVfM13E6CuRn+8wu4955mF71eOR70r2mRXGb7zzI955mG6o96O0n1TMVTzHvPMw/eoh1th2keqZfvCHU8zEdV92UuqO0q7TKdTzKfeGL7zzKecntKu0y3UyY9zU+BryLbqIs1qmU9ye01si39tnbTrf3ajuvsR/IsOq/Exfff3elv+qvyLUq3maDhyfGr/qy/LMx1fMtyq+ZiOq/EpdQdpj0ZMqpblV8zHlUKJVS3aNF+VTzLcqhYlU3Lc6me5ZRJ0X3U8y3KoWJT8yOYuok6Lzm2RzPxLSkSmW7dFkXlJlyEjHiy5BkaBlQZfpbsxabyYGvcQWuj0nDCrXbXw0k+nnJ9l+LMtVErHpEpb4Npq2q2mkWbuLyWO0Ka+1N+C/qeX6/q93rF67m6klFbU6cX8NNeC/m+5Y1S/u9Su5XN5VdSo9vKK8EuyMbB6DEw40Lb8maMNEAA3i4AAAAAAAAAAAAAAAAAAAIbAJCwR3JQAAAADAYAARHcAkAAAAAAkgYAJzg3uka/UpYo3nNUgtlU/WXr4mhxgnszHZVGxcmxj5VmPLcGegUbmFakqtKpGUH0ku5cVVrucFaXVxaz56FRxz1XVP1Ru7PW6VXEbhe6n49Yv8Aoc23C7fB6nD65Cxds+GdGqxUpt9zXwqqUVKLTT7p7F+nU8epqSqZ2YZSa3szFJ46lLm/Ex3Wx3KJVkY3WzOsgyXU8yPe47mI6qfTJR7wKseuZ3vPMh1PMwved8jn8yfTZH6gy3VI94YnOQ6jHYVd5lOoWpzyWXNlLmOww227izpY1vqYLPZFLqmHGp9XHfsiPeGq6+T5hb9R/kzPe+ZS6phup5j3hHpmPZlOrkolN+JjupuUuoT2E6MhzKHMtOawRzpk9o0XeYnO5aUwp7llAnRe5iVIsuexCn3bwu7J9JgyFPGxMq0KUJVKs4whFZcpPCRotQ1+0tswof3ir5P4V6v+hzWo6hdX8k7iq3BPMaa2jH5G5R0+U+ZcItGGzoNZ4qklKhpeV2ddr/pX82ctKc5zc5ycpyeZNvLbKWDsVUwqWooypaAAZmLAAAAZYxuOwAAAAAYwwABgIAAdwAACGwAwT2IQACJG3YAAAADYAAjCySAAAAABsAAMIAAAAAE5I2AbAL9pd17aWaNRx/d7P5G6stdgsRuaTX70On3HPspcsdzHOqEvKNqnNup4iztKd1bXEeajWhPyT3+4pk5J4ZzNpY1akVVm5Qj1i+jfn5GQ7i9oSShU5oroprJryxfsdSnrD8TRvOZjmfiaeOr1YL622z5xZUtZtpbSU6f8UTXlRJex0IdSql7m25g5mrWqWkvs14fPYr+m0Hv7yP8AzIp6TRmWZF+GbBzHN5mvd7R/4kV8ymV/bxW9aC/zIjs/ossiP3Ni5+ZRKZrXqds3hVoN+pLuuZZim0Q46EsiDi0mdHCq+SO/YOo/E0S1SEIYlGax12IjrljnDuIRfg8mB0t+Dw91UlNto3nvGTzs08NVs5/ZuaT/AMyL0b6g+lam/wDOiHU/sYe02XO/Ec78TX/TqEetamv8yLc9Vso7O5p58E8j0ZfYdrNm5so97v1NRPWbX9T3lT0izHnq1WT+rt8ec5f0MixJy9h2s6KnUbeFuy9UqUreHPcVYU11+KWDm7a6varw5qEfCKwU32mV5U3XpOdTu1J5l8vE2a8H7llBGbqPEFGLcbWk6rX60to/1NFeahd3e1as+T9iO0V8ixLOcEG9XRXDlIyJIjbBBKywsmYsQwSyAAAAAPJgnG5IIABGwAB1AGwWAAAAAAAABt3IJAAIwSNwANgNwAAAAAAAAAAAAAGCcAggE9CAAAASCe5AW7JBO+To+GOHKt6le3MOWj1hF/reb8vzK+BuHJ61eKvWji0pS3/ffh6eJ6Vc06dOCtaMVyrZtIso+5Rs46607MnGmiwtDlJZ5d/Q7CVrToR5pJZNZdahCE8LHUklM5S50uMajhhZRrbrTFviP4HWQ+vqVKuM5ZbqWyl+qiNDuOGr6a87RZZ+h1I9Y5R3UtO5nlQRZqaS8fZIcSykzkIUO3In5SErW3k8ODpS81sdNU0mS/V/AtS06ajjlyvBrKIUUT3P7nM1dNT3hJP0LfNeWq+HNSHg+q+Z0dSwiutNJ+WxYqW2Oz+bKTpjLyWhdKHhmg57y7yuTkj3x3+ZMLBR+1g3boPlS6JdMbFqVukt1n5iFMY+CJ2yn5ZroW1FeLfgkVNRS2SjjskZro4WMJLyKHS8i3YjHswJwlL9VJeGC5Rtk30MtUTJtqLytiHAbIsrNTxlL7jOqWUYU88pnaXb5a2Nre2T+gyml2yRonRzFtKMKi29TotJlQqYhLCTOVq1MS2MmzupU5Jt9yUNGfxZw1VpuV7aQ5k/inGK6+a8/I5Hvg9Z4b1Ghd01bXTypLGX2Oa9oPC89PqvULSGbebzUS6Rf7XoSEcXgbEtMhgEAYAJABKQA2HUkYBUhjcdyBolMAE4BJAAwAAAAAAAAH0AAAIAJA3AABKwQAAT2IwAABuAECcbEAAnJHUnDBBAGACQTgdyQCO5n6DpVbV9Rja0sxgt6s/2Y/1fYsWNpWvbunbW0OerUeIr+vketcNaLQ0TTYwXxVnvOWPtS/p4IvCOyspaNjZW9vpWn07O1go4SSx2LkYwpx554yVU6U5Sdaon44NVrl/GnGUIyWxla3wii4MPW9QXxRi9u25yF3cznWw31ZkahdObcubO5qac/f6hTpxffP3E6SI3s7HR6edPU2XacFzMyNPpe70uC8imEcTJ7SuzIt7fKMmNpFr7Kb8y5Zx26GxpUs+BikjKns01axi103MG4sYp9Ox1FWl3wYN1SSbWCpJylezSfQwbi1W+x0t1SW+xq7iHXYuirZoqlusliVBG3q0/IxqlPyL9pXZrJ0S06XkbGcPItuBVxCZhKkvIyLeniRWqaL1KGGirRdM2OnRw4vzOgu9tIrPCfwM0Vj1SN3VzLSKsO/K0Y2iyPLfetzfqZNGTbMCb93eSg+0mjNp9sEa2QbfTbuVGaaZ6RoF9b6tpzsrrlk3HCyeUQbSNxouo1LS5hOEsY6gGt4x0Spoupygk1bzbdN+H7poz17U6VrxFpMqc0nNx+afZrzPK9VsK+nXtS1rx+KL2faS8SWiUYj6EFSBBJGw3JAABG7CAHcbjcLoNgYDJaIAGB2G5HcAlDI3IwAAAAATlkAAbeJK7oIAjuTsSSCCnBJJGANkYGCcE4A2U4CRUSgNlOMkYKmMbgFPRgqwEgSU9yScbk4YIIwGsblWPElrKwBs9I9nGhxtdNerXCzUqr4c/qx7L5nV2dOVzXUn9lGotdVovSaFvD4OWKTXyOh0itbws+dST2Nj+MTF5ZOo1YW9s4tReDz7XbnmqSaZv+JNQy5KMtvU4rUKrbk2+pMVpbIb50a6/rtZRHDMJVr2pW7RSivV/+yNfqVbdm94RpctpRk+tR87Ij80iz4R3UGlaRivAsR+0Vc/1aRbhJcxlSMZt7Hoja0UuVGmtJqKxk2CrYRhkjJFmRVaS6mBcyyyurXW6zkw6tRPuVSJ2Ylxua+ukZ9eSNfcNGSKKtmFWSMSojMqmNURdFdmM0UOKL0lgpxnqGgmW1Eqj1RIWMmNotszLN4fzN/BKVnJZ7HO2rxLJu7ap9S8vqjFIyJnmOvw9zqk5JbOTL1pLnSfkXOMIf3qpJeph6VVyl6FfcnyjbwoSccvwEU4S9DNtcTgs46FNaklIskR7G14ev529aKy+X+Ru+M9Dp6xof0+2gvfUlzLHfy+f5nJUHyST8DrNJ1+nbaVVtqrUnPZISWiEzyzGCMF26cZXNaUFiDqSaXlllsoWIwRgqDQIKWiMFQwCdkJDBUARspQfQkAnZBGCoYA2U4CKsE4wBspxkYJAGynuQV4GABhDBUAQU4JSJABGBgkAaIwMEjABGBgkdgAiMEjDAGAShhgDYYA7AA6DgXR1q+sKNTDpUF7yUX+tvsvvNAos+i/7O/sjtNX4MuOJNcq3VvX1KLjpkqMuWVGnF/7bHSTk1hJ7cq88lJ2xq5kZIVSseonGatpUbqs1aYp1V+tnaXqaSteahpdV291GdN+fR+aZ6Fxhw9rfA9zP9M2zuLCUsUdRoRzSl4KX7EvJ/Js4fiC8pXtBxko1KbNqu1Wcxe0YLK5Vv5jTXWoe+3bNRf11jGS3f050MyoT5o9eV9vmamvdOe0nh9yXLXBEY7LF5KVSahHeUnhHd6TSjSjTpx2UYqK+RxOj03c6xQjhuMZczfbZHe2kfrFsTT7sT9kbWnJuOCuD3LUdkTB7mb8GM2VvLHXczXCs7SVxCNJU4PDdSbWX4LBqaEpOSjDLyzNrXKrXVCwpv6qh9ZU832/H8jE0WRkuzu5JSatd1097JfyLcrOv3p0G/Kv/AFRcq1W5dTErVdt3uEWLVxbVl/u4rftWX9DArUJ94pf50X69bOd+xr608rqSmVZTUo79V/zIx6lL95L5kze5al4FkVKZUv3yh0/3kVNlLZJOiVRynv8AFyNpJdf/AHLEGmlJPZ9C7Go4cr7xeUWasVRuHGP+zmuen6Pt8nlGORZGRReGjZ0KmKXyNPCRn0JPk+RhZePg5jiqPNVbfR5Od02pyTcH2eDp+JINvocm1KldOWHyPq/BmOXlMvE6uyr4giuvcxW7a+80dO7xFKOW+yRn2tnVuUpXE3COM8ser/oZU9+Cuiv6ZOrNU6Kbk3jY67ge1s/pid/D3tWS+Dme0PTz8zR29Glb01GnBRX5m+4N0nVtf1KFDR6GVGXx3E9qVPzb7+iKTaityZMIub1FGk9omh/onV3Vpr6m5bkl2Uu/39Tl2kfRXtc9lChwHHWLC6uL3VNPg6txOT2uKf6yjHpHlxlY6rOcnzvjPT7zDXbGxbRlsqlW9SKcAnAwZDEU7EkuLGACMAYDW4A2IJwMAEYGCcDABGAuhVgjAAQGBgAbEE4GACcDBOA0CSMDBO/gMAgjAwVJbjABTjcFWBgApBUojABGNiQTgkFJJOA/QjQI2Ax5BE6JMrSbN6jqlnp8XiV1Xp0E/Dnko5/E/Q6xtbXS9Mt9NsoRp29rTjQoxS+zCC5V+CPz00e7enaraahFNytbinXSXfkkpfyPuvTuILXU7GhfWlZVKFxTVWnJP7UZLK/M5PUpNa+x1emxTb+5tNWlRr2dS2r06dWlUi4zpzinGSfZp9Twjj72Q2VedS84brqxqvLdrPejJ+XeP5HruoX0IQlKUum/U834n47ttN1GnRqJuEppTlnaKbxk59N1lb3BnTsx4WLUj524x0bWtDqSoapp1ag84VTGYS9JLY5OnT95cLKzGO78z7F4pnYV9GlKsqVWnKGXzJNPY+UtZhSWrXaoRjGn76XKo9MZOzjZcr+JI4uXhxo04vyXeHqad1JpJKEdtvE62yjvnsczw5yr3ueuUdLRqQjTxk69X8Tl2eTLnJItxmY8qvNJJPdvAubq2sYvFRVqyeMr7MX5eLMmyhmV7qFlQ55N+8l0XdL+pe0xu3ouVT/b1Xz1PLwX3Gkt1UnWjdXOc9YQl+bM2NxvltMq1ssjcSuF1yYdxXz3MN3HmWZ1srqRobLtWq2WJVPEtSm2yiUvMlIFcpFuUilyKJSJIK2yltltyKXU8yCSueWvNE0v7zS+jrHvotypdsvvH59vP1LLqLxLFzzLNWk/iW7X8zHIsi/RqKX9DZWstsGsoXVDUX9ZUjb3fRzl9io/Pwl5ldOu6c3Tk1mLw8MxN7MiQ1+jzU20jleTlqyTXwyWGmtjrbutCpQ3e5zlxFc+FgxyfsXUeNmHGEaVwpJKMWvuZ0mgWmo6pNUdMsa91LOG4Q+Fer6I09tGH0ml7zeHPHmyu2Vk+rNLq6fp+iU3bqlSgoZShFJdPI1MnKlQuEbeJixyG9s814S9ldzdThca/XSit/cU9l833PX9E0yz0e1jbWdGFKEVsoo5nhXim31nUbuhQy40J8rl2fmjq61wo0s5wce66yx7kdyrHrqWoI3ljcQrUKlvXSlTksNPuu6Pi/jLTIaNxXqulU9qdpeVaUP4VJ8v4YPqL9NQo1XmooxW8pN7Jd2/kfL3F+pR1nijVNVh9i6uqlWL/db+H8Eje6c29/Y53U4JJfc0+A0VNEbnVOMUhk4GACnAwVP0HYbBTgFS6DABSCrCIwAQCrBGACAkTgfIAgE4ABOBsVYGCdApYx5lWAkAUokknABSR3KhgkEB9SrAwQCnqMFSXkMAFIKsMYAKSUTglAnZHY7r2ee0bU+GLdafVU7mwi26cc/FSy90vGPl9xw+BgpZVGyPbIyVWyql3QZ7ZqPtbtrmg40puLa/WTTPMuK+JKmr1JQgpKEn8cns5f8AsaDAwYK8Out7Rs259tke1m0/7S689Ojp71Ou7aMeWMW8uK8M+BqknnLeX3ZOCUbEYRj4RqTslPyzIsK7oXCeMqWzRtqd7GXw8y9DSUcKvTbeEpJ/ib2VpRq556e/7SeGbNW/Ywz0Vq5i++dyYunTm5pc1RvaTecLyMaWmS60riS8pLP4li4t7ylFOKjVx3izL+SnBsPfN7tkqvjuaOpc3NLapQqR/wApb/SSW0lJMj1ET2s6H6R4kOtk0K1Km/1mVfpKC/WI70O1m7dXzKZVTTfpGD25iHfw/aHeh2s27q+ZblVSNS9Qj2LctQT7pEd6J0baVbzLUqy8TVTvf3izO8/eZR2Fu020rhb7lp3Ms5T6Gqd1nplkKtOT2i38ivcTo2cpU6s+aSam+8dipXDy23nfqYVGFeedlFeLZchZvKc6z/yoq2WReq3mE0n8slmOZbtNeTLqtqaawsvxe5FXarJdk8FQ2USXz8mbdcS64tOjYfpGr9HjHlS/WS8MmpIZWUIy8otCco+GdNwDxZV4avakpU3Vt6v2kvtJ+KO4vfahb1qPLTk458YvJ5DjC6kmvZh1zfczarzrK49qOr4j40vNQtatnauVKlWTVWo9pSj+yvBePici+pWU4M1dUa1qKNe66dz3JkDAx5jBkMZGGOxOGAQUhEokaBGCMEgAjAx3JQwNAgYJ+QGgRgEhjQIBOBggH//Z" alt="半紅半綠蘋果原 logo"></div>
+  <div class="brand">
+    <h1>虛擬筆友</h1>
+    <p>蘋果郵差送信，慢慢聊</p>
+  </div>
+</header>
+
+<div class="notice">
+  <div class="notice-inner">虛擬筆友，不是真人<span class="dot">・</span>無儲值<span class="dot">・</span>無兌換<span class="dot">・</span>不用付錢</div>
+</div>
+
+<nav class="tabs" id="tabs" hidden aria-label="主要功能">
+  <button type="button" id="tab-board">徵友欄</button>
+  <button type="button" id="tab-mailbox">我的信箱<span class="badge" id="mail-badge" hidden>0</span></button>
+  <button type="button" id="tab-me">我的資料</button>
+</nav>
+
+<main class="wrap" id="app"></main>
+
+<footer>筆友都是虛擬角色，回信由程式依個性產生。信件只存在這支手機裡，不會寄給真人。</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <span id="toast-text"></span>
+  <button type="button" id="toast-btn">去拆信</button>
+</div>
+
+<div class="modal-back" id="modal-back">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h3 id="modal-title">確定要清除嗎？</h3>
+    <p id="modal-text"></p>
+    <div class="btn-row">
+      <button type="button" class="btn btn-plain" id="modal-cancel">不要清除</button>
+      <button type="button" class="btn btn-red" id="modal-ok">確定清除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 資料 ================= */
+  var PALS = [
+    {
+      id:"xiaozhen", name:"小珍", age:23, city:"台南", trait:"甜美",
+      color:"#d45d7a", motif:"motif-flower", paper:"rose",
+      intro:"住在台南的巷弄旁，喜歡老屋、甜湯和慢慢散步。寫信像聊天，溫溫柔柔的，會把台南的小日子寫給你聽。",
+      interests:["台南小吃","老屋散步","煮甜湯","種花"],
+      topics:"家鄉美食、日常小事、季節花草",
+      style:"溫柔細膩，慢慢寫、慢慢聊",
+      greet:["{pen} 你好：","親愛的{pen}："],
+      life:[
+        "台南這幾天傍晚的風很舒服，我下班後繞去巷口買了一碗豆花，坐在老榕樹下慢慢吃。老闆娘說我每次都加同樣的配料，我笑說，習慣的味道最安心。",
+        "昨天整理陽台的花，茉莉開了好幾朵，香氣淡淡的。我把花摘下來放在信紙旁邊，寫信的時候一直聞到香味，心情也跟著靜下來。",
+        "週末去了一趟安平，沿著運河慢慢走，看船、看夕陽。台南的步調不快，適合把心事一件一件慢慢想清楚。",
+        "今天煮了綠豆湯，加了一點薏仁，冰在冰箱裡。夏天還沒到，我已經先替自己準備好清涼了，你那邊最近吃什麼消暑呢？"
+      ],
+      ask:[
+        "你平常喜歡吃什麼小吃？有沒有一家店，是你一想到就會笑的？",
+        "你家附近有沒有一條你喜歡散步的路？沿路都看得到什麼？",
+        "最近有沒有一件小事，讓你覺得日子其實滿好的？",
+        "你喜歡什麼花？如果窗邊只能放一盆，你會選哪一種？"
+      ],
+      close:["等你的回信，慢慢來就好。","天氣變化大，記得照顧自己。"]
+    },
+    {
+      id:"azhe", name:"阿哲", age:25, city:"基隆", trait:"陽光",
+      color:"#2f7fb8", motif:"motif-sun", paper:"lemon",
+      intro:"靠海長大，喜歡看船進港、跑步和晴天曬太陽。說話爽朗有精神，寫信像朋友聊天一樣輕鬆。",
+      interests:["海邊跑步","看船進港","打籃球","拍照"],
+      topics:"海與天氣、運動、旅行見聞",
+      style:"爽朗直接，句子有精神",
+      greet:["{pen}，你好啊：","嗨，{pen}："],
+      life:[
+        "基隆今天難得放晴，我一早去海邊跑了三公里，海風吹得整個人都醒了。漁船一艘一艘進港，碼頭邊好熱鬧，這種日子最適合出門走走。",
+        "昨天下午去和平島看海，浪一波一波打在礁石上，聲音很大，心裡反而很安靜。拍了好幾張照片，下次寫信再跟你形容。",
+        "晚上和朋友打了場籃球，輸了兩分，不過大家笑得很開心。運動完流一身汗，回家洗個熱水澡，睡得特別好。",
+        "基隆的雨說來就來，我在廟口躲雨，順便吃了一碗鼎邊銼。雨天的港口有另一種味道，鹹鹹的、潮潮的，我從小聞到大。"
+      ],
+      ask:[
+        "你平常有沒有在運動？散步、爬山，還是喜歡待在家裡？",
+        "你去過海邊嗎？最喜歡哪一片海？",
+        "最近天氣怎麼樣？你那邊下雨的時候，你都做什麼？",
+        "有沒有一個地方，你一直想去卻還沒去成？"
+      ],
+      close:["有空就回信，我都在。","保持好心情，下封信見！"]
+    },
+    {
+      id:"xiaohui", name:"小惠", age:22, city:"台中", trait:"活潑",
+      color:"#e07b2a", motif:"motif-music", paper:"lemon",
+      intro:"愛逛市集、聽音樂、喝珍珠奶茶，笑點很低。寫信也熱熱鬧鬧的，像把一整天的好玩事都裝進信封裡。",
+      interests:["逛市集","聽音樂","珍珠奶茶","手作小物"],
+      topics:"好吃好玩、音樂電影、週末計畫",
+      style:"活潑熱情，節奏明快",
+      greet:["{pen} 你好呀：","哈囉，{pen}："],
+      life:[
+        "我今天去逛市集，買了一個手工編的小籃子，還喝了珍珠奶茶，半糖去冰，珍珠超Q！台中的下午有風，逛起來一點都不熱，開心。",
+        "最近迷上一首老歌，旋律一出來就忍不住跟著哼。音樂真的很神奇，三分鐘就能把人帶回某個夏天。",
+        "週末和朋友去騎腳踏車，沿路買了太陽餅和鳳梨酥，騎到一半就坐在樹下吃起來，運動計畫完全被點心打敗。",
+        "我學著做手工皂，第一塊做得歪歪的，不過味道是檸檬香，洗手的時候心情很好。下次想挑戰薰衣草口味的。"
+      ],
+      ask:[
+        "你最近有沒有吃到什麼好吃的？快跟我分享！",
+        "你喜歡聽什麼歌？有沒有一首歌，是你百聽不膩的？",
+        "週末你都怎麼安排？出門走走，還是好好休息？",
+        "你喝珍珠奶茶都點幾分糖？這題很重要，我要做筆記。"
+      ],
+      close:["快回信給我，我等不及想聽你的故事了！","祝你今天也有好心情！"]
+    },
+    {
+      id:"aming", name:"阿明", age:24, city:"台北", trait:"害羞",
+      color:"#2e7d6b", motif:"motif-book", paper:"mint",
+      intro:"喜歡在公園長椅上看書、喝咖啡，話不多，但寫起信來很認真。適合想安安靜靜聊心事的筆友。",
+      interests:["看書","喝咖啡","公園散步","老電影"],
+      topics:"書和電影、安靜的日常、城市角落",
+      style:"含蓄認真，慢慢寫、慢慢聊",
+      greet:["{pen} 你好：","{pen}，見信好："],
+      life:[
+        "今天在公園的長椅上把一本書看完了，旁邊有位老先生在下棋，棋子落在棋盤上的聲音很清脆。台北很忙，但公園裡的時間好像比較慢。",
+        "我常去的那家咖啡店換了新的豆子，味道帶一點堅果香。老闆記得我都坐靠窗的位置，這種被記得的感覺，滿溫暖的。",
+        "昨晚看了一部老電影，黑白的，步調很慢，可是每一句台詞都很有味道。現在的電影很快，我反而懷念那種慢慢說故事的方式。",
+        "下雨天我喜歡沿著騎樓慢慢走，看雨落在街道上。台北的雨有點吵，但只要不趕時間，也是一種風景。"
+      ],
+      ask:[
+        "你最近有在看什麼書，或看什麼電視劇嗎？",
+        "你喜歡安靜的地方嗎？有沒有一個角落，是你常去坐坐的？",
+        "喝茶還是喝咖啡？你習慣的口味是什麼？",
+        "有沒有一句話或一首歌，在你心裡放了很久？"
+      ],
+      close:["不急，你慢慢回就好。","祝你有個安靜的好夜晚。"]
+    }
+  ];
+
+  var PAPERS = [
+    {id:"rose",     name:"玫瑰香", bg:"#fffefb", swatch:"#f6c9d4"},
+    {id:"lavender", name:"薰衣草香", bg:"#fffefb", swatch:"#cfc4ee"},
+    {id:"lemon",    name:"檸檬香", bg:"#fffefb", swatch:"#f2e29a"},
+    {id:"mint",     name:"薄荷香", bg:"#fffefb", swatch:"#b5dfc6"}
+  ];
+
+  /* 話題回應：一封信可以同時接住好幾個話題，每個話題有不同說法，
+     依信的內容挑選，不會每封都回同一句。 */
+  /* 金錢、見面、個資等危險內容不在這裡當話題接，統一走下面的安全判定：
+     命中就拒絕並提醒，不接著聊那個話題。 */
+  var TOPIC_REPLIES = [
+    {id:"work", keys:["工作","上班","退休","加班","忙碌","好忙","老闆","同事"], texts:[
+      "你提到工作的事，我很有同感。人不管幾歲，都需要一點被需要的感覺，也需要好好休息，兩邊都要顧到。",
+      "工作上的事最磨人，也最有成就感。你願意把這些寫給我聽，我讀得很認真；累的時候，記得給自己留一點喘氣的時間。"]},
+    {id:"family", keys:["家人","孩子","兒子","女兒","孫子","孫女","爸媽","父母","先生","太太","老公","老婆","媽媽","爸爸"], texts:[
+      "你寫到家人，我讀了心裡暖暖的。家人之間不用說太多，一句關心、一頓飯，就是最實在的陪伴。",
+      "家人的事，總是又甜又牽掛。你在信裡提起他們，我感覺得出來你在乎。能這樣惦記著彼此，就是很好的福氣。"]},
+    {id:"travel", keys:["旅行","出國","旅遊","出去玩","溫泉","車站","機場"], texts:[
+      "你說到出門走走，我眼睛都亮了。旅行不用跑遠，換個地方看風景，心情就會不一樣。",
+      "出門走走這件事，我舉雙手贊成。哪怕只是去鄰近的鄉鎮吃碗麵、看看河，回來整個人都不一樣了。你下次想去哪裡？"]},
+    {id:"food", keys:["好吃","美食","餐廳","煮飯","煮菜","小吃","喝茶","咖啡","餓","早餐","晚餐","夜市"], texts:[
+      "你寫到吃的，我看得肚子都餓了。好吃的東西要有人分享，味道才會加倍，這是我一直相信的。",
+      "吃這件事最療癒了。一碗熱湯、一口喜歡的味道，壞心情都能被哄好一半。你下次吃到好吃的，一定要再寫來饞我。"]},
+    {id:"show", keys:["音樂","唱歌","電影","電視","追劇","連續劇","聽歌"], texts:[
+      "你提到的音樂和戲劇，我也很喜歡。好的故事和旋律，會陪人很久很久。",
+      "追劇、聽歌，是我最喜歡的放鬆方式。劇裡的人哭哭笑笑，我們在螢幕外也跟著過了一遍人生。你最近看到哪一段最有感覺？"]},
+    {id:"book", keys:["看書","小說","閱讀","圖書館","散文","詩"], texts:[
+      "你提到書，我就來精神了。一本好書像一位安靜的朋友，不吵不鬧，陪你把時間慢慢過完。",
+      "讀書的人，心裡都有一塊安靜的地方。你願意把讀到的寫給我，我會很開心，好像我們一起讀了一遍。"]},
+    {id:"weather", keys:["天氣","下雨","好冷","好熱","颱風","太陽很大","變天"], texts:[
+      "天氣一變，心情也跟著變。你那邊的天氣怎麼樣，記得添衣、記得喝水，照顧好自己。",
+      "天氣這種事，說大不大，卻天天影響著我們的心情。你那邊今天是晴是雨？寫信的時候，我總忍不住想像你窗外的樣子。"]},
+    {id:"health", keys:["健康","身體","睡覺","失眠","睡不著","看醫生","吃藥","血壓","膝蓋","腰痠"], texts:[
+      "你提到身體和作息，這真的最重要。慢慢來、規律過日子，比什麼補品都實在。",
+      "身體的事不能硬撐。睡得好、吃得下、走得動，就是最了不起的日常。你要好好照顧自己，我還想跟你寫很多封信。"]},
+    {id:"exercise", keys:["運動","散步","跑步","游泳","打球","瑜珈","爬山","健走"], texts:[
+      "你有在動一動，真好。不用拚命，流一點汗、曬一點太陽，晚上就睡得香。",
+      "運動完那種全身通暢的感覺，我懂。慢慢來、量力而為，能一直維持下去的，才是最適合自己的。"]},
+    {id:"mood", keys:["好累","壓力","難過","孤單","寂寞","無聊","煩惱","心情不好","不開心"], texts:[
+      "你信裡說的辛苦，我都收到了。有些日子就是比較難過，能寫出來、說出來，就已經很勇敢了，我陪你慢慢聊。",
+      "心情低低的時候，不用逼自己振作。先好好吃一頓飯、睡一覺，把難過寫進信裡寄給我，我替你收著。"]},
+    {id:"happy", keys:["開心","高興","快樂","幸福","太好了","哈哈"], texts:[
+      "看到你開心，我也跟著開心起來。快樂的小事最值得寫進信裡，寄給朋友一起分享。",
+      "你的好心情從信紙裡透出來了，我讀著讀著也笑了。這種開心的事，要多寫一點給我，我愛看。"]},
+    {id:"plant", keys:["花草","種花","園藝","植物","菜園","盆栽","種菜"], texts:[
+      "你寫到花草，我完全懂那種心情。看著自己照顧的植物慢慢長大，心也會跟著安穩下來。",
+      "照顧植物的人，心都很柔軟。澆水、等它發芽開花，日子就有了盼頭。你那邊最近開了什麼花？"]},
+    {id:"pet", keys:["寵物","小狗","小貓","狗狗","貓咪","養鳥","金魚"], texts:[
+      "你提到毛孩子，我心都化了。牠們不會說話，卻最懂陪伴，坐在旁邊就讓人安心。",
+      "有寵物陪的日子，家裡就有了聲音和溫度。牠最近有沒有做什麼好笑的事？寫給我聽聽。"]},
+    {id:"school", keys:["學校","考試","老師","同學","上課","功課"], texts:[
+      "你說到學校的事，我忍不住想起自己的學生時代。那些當年覺得天大的事，現在想起來都變成了笑話和回憶。",
+      "讀書的日子辛苦也單純。能遇到好老師、好同學，是很大的運氣；你寫的這些，我讀得津津有味。"]},
+    {id:"dream", keys:["夢想","希望","將來","以後想","願望","目標"], texts:[
+      "你寫下自己的希望，我讀得很感動。人只要心裡還有想做的事，日子就有方向，慢慢走也會到的。",
+      "有願望的人，眼神都不一樣。不用急，一步一步來，我在信的這一頭替你加油，也等你寫信告訴我進展。"]},
+    {id:"festival", keys:["生日","過年","中秋","聖誕","節日","母親節","父親節"], texts:[
+      "節日最容易讓人想起重要的人。不管怎麼過，心裡有人惦記、有人可以寫信，就是很好的節日了。",
+      "你提到節日，我也跟著期待起來。節日的味道，一半是食物，一半是人情；你打算怎麼過，寫來跟我分享。"]},
+    {id:"hometown", keys:["家鄉","老家","故鄉","小時候","年輕時","回憶","以前"], texts:[
+      "你寫到從前的事，我讀得特別慢。回憶這種東西，越陳越香，能寫下來寄給朋友，就不會被時間沖淡。",
+      "老家和從前的事，總是越想越清楚。你願意把這些故事寫給我，我很珍惜，好像陪你回去走了一趟。"]},
+    {id:"price", keys:["物價","房租","薪水","變貴","漲價","省錢"], texts:[
+      "東西越來越貴，日子要精打細算，我懂那種壓力。能省的省、該花的花，把錢花在讓自己開心的小地方，也是一種本事。",
+      "錢的事最現實，也最讓人煩。你願意跟我說，我就陪你一起想；先把身體顧好，其他的慢慢來。"]}
+  ];
+
+  /* ================= 狀態（手機本機儲存） ================= */
+  var STORE_KEY = "xu-ni-bi-you-v1";
+  var state = { penName:"", letters:[], sentCount:0, blocked:{}, warnings:{} };
+  var memoryFallback = null;
+
+  function load(){
+    try{
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if(raw){ var s = JSON.parse(raw); if(s && s.letters) state = s; }
+      if(!state.blocked) state.blocked = {};
+      if(!state.warnings) state.warnings = {};
+    }catch(e){
+      if(memoryFallback) state = memoryFallback;
+    }
+  }
+  function save(){
+    try{ window.localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+    catch(e){ memoryFallback = state; }
+  }
+
+  var view = "board";          // board | profile | compose | sent | mailbox | read | me
+  var currentPal = null;
+  var currentLetter = null;
+  var draft = { palId:null, paper:"rose", body:"" };
+  var lastSent = null;
+
+  var app = document.getElementById("app");
+  var tabs = document.getElementById("tabs");
+  var badge = document.getElementById("mail-badge");
+
+  /* ================= 小工具 ================= */
+  function esc(s){
+    return String(s == null ? "" : s)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+  }
+  function palById(id){ for(var i=0;i<PALS.length;i++) if(PALS[i].id===id) return PALS[i]; return PALS[0]; }
+  function paperById(id){ for(var i=0;i<PAPERS.length;i++) if(PAPERS[i].id===id) return PAPERS[i]; return PAPERS[0]; }
+
+  /* ================= 紅線信紙對齊 =================
+     手機系統字體放大時，字欄會變寬，但背景圖裡的 em 長度不會跟著放大，
+     用 em 畫的紅線就會逐欄漂移、壓到字。改用量到的實際字欄寬度（px）畫線：
+     線落在欄與欄的正中間，字永遠在線格中間，不壓線。 */
+  function measureProbeColumns(el){
+    var cs = window.getComputedStyle(el);
+    var probe = document.createElement("div");
+    probe.setAttribute("aria-hidden", "true");
+    probe.style.cssText = "position:absolute;left:-9999px;top:0;visibility:hidden;" +
+      "overflow-x:auto;overflow-y:hidden;white-space:pre-wrap;padding:0;border:0;margin:0;" +
+      "writing-mode:vertical-rl;text-orientation:upright;";
+    probe.style.fontFamily = cs.fontFamily;
+    probe.style.fontSize = cs.fontSize;
+    probe.style.lineHeight = cs.lineHeight;
+    probe.style.letterSpacing = cs.letterSpacing;
+    probe.style.width = el.clientWidth + "px";
+    probe.style.height = el.clientHeight + "px";
+    /* 一字一欄塞滿，讓探針和真的信紙一樣處於溢出捲動狀態，第一欄位置才量得準 */
+    var text = "";
+    for(var i = 0; i < 30; i++) text += "字\n";
+    probe.textContent = text;
+    document.body.appendChild(probe);
+    var node = probe.firstChild;
+    var range = document.createRange();
+    function centerAt(idx){
+      range.setStart(node, idx); range.setEnd(node, idx + 1);
+      var r = range.getBoundingClientRect();
+      return r.left + r.width / 2;
+    }
+    var c1 = centerAt(0), c2 = centerAt(2);
+    var probeRight = probe.getBoundingClientRect().right;
+    document.body.removeChild(probe);
+    var pitch = c1 - c2;
+    if(!(pitch > 4)) return null;
+    return { pitch: pitch, offset: probeRight - (c1 + pitch / 2) };
+  }
+  /* 讀信頁直接量信本身的前兩欄（取多個字平均，避開標點墨跡偏移） */
+  function measureActualColumns(el, pitchHint){
+    if(el.tagName === "TEXTAREA") return null;
+    var node = el.firstChild;
+    if(!node || node.nodeType !== 3) return null;
+    var range = document.createRange();
+    var cols = [[], []], first = null;
+    var len = Math.min(node.length, 400);
+    for(var i = 0; i < len; i++){
+      range.setStart(node, i); range.setEnd(node, i + 1);
+      var r = range.getBoundingClientRect();
+      if(r.width === 0) continue;
+      var c = r.left + r.width / 2;
+      if(first === null) first = c;
+      if(c > first - pitchHint * 0.5){
+        if(cols[0].length < 8) cols[0].push(c);
+      } else if(c > first - pitchHint * 1.5){
+        if(cols[1].length < 8) cols[1].push(c);
+        if(cols[1].length >= 8) break;
+      } else break;
+    }
+    if(!cols[0].length || !cols[1].length) return null;
+    function avg(a){ var s = 0; for(var j = 0; j < a.length; j++) s += a[j]; return s / a.length; }
+    var c1 = avg(cols[0]), pitch = c1 - avg(cols[1]);
+    if(!(pitch > 4)) return null;
+    return { pitch: pitch, offset: el.getBoundingClientRect().right - (c1 + pitch / 2) };
+  }
+  function alignPaperLines(el){
+    if(!el || !el.clientWidth) return;
+    var m = measureProbeColumns(el);
+    if(!m) return;
+    if(el.scrollLeft === 0){
+      var actual = measureActualColumns(el, m.pitch);
+      if(actual) m = actual;
+    }
+    el.style.backgroundImage =
+      "linear-gradient(to left, rgba(194,59,49,.55) 0, rgba(194,59,49,.55) 1px, transparent 1px)";
+    el.style.backgroundSize = m.pitch + "px 100%";
+    el.style.backgroundRepeat = "repeat-x";
+    el.style.backgroundPosition = "right " + m.offset + "px top";
+  }
+  function alignAllPaperLines(){
+    document.querySelectorAll(".letter-body, .letter-paper textarea").forEach(alignPaperLines);
+    updateScrollHint();
+  }
+  /* 向左滑提示：信還沒滑到結尾才顯示，滑到底（或一頁就看得完）就消失 */
+  function updateScrollHint(){
+    var el = document.querySelector(".letter-body");
+    var hint = document.getElementById("paper-hint");
+    if(!el || !hint) return;
+    var start = parseFloat(el.getAttribute("data-scroll-start") || "0");
+    var max = el.scrollWidth - el.clientWidth;
+    var done = max <= 2 || Math.abs(el.scrollLeft - start) >= max - 2;
+    hint.classList.toggle("done", done);
+    hint.setAttribute("aria-hidden", done ? "true" : "false");
+  }
+  var alignTimer = null;
+  window.addEventListener("resize", function(){
+    clearTimeout(alignTimer);
+    alignTimer = setTimeout(alignAllPaperLines, 150);
+  });
+  function uid(){ return "L" + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+  function pad(n){ return (n<10?"0":"") + n; }
+  function fmtDate(ts){
+    var d = new Date(ts);
+    var h = d.getHours(), ap = h < 12 ? "上午" : "下午", h12 = h % 12; if(h12===0) h12 = 12;
+    return (d.getMonth()+1) + "月" + d.getDate() + "日 " + ap + h12 + ":" + pad(d.getMinutes());
+  }
+  function fmtRemain(ms){
+    if(ms <= 0) return "就快到了";
+    var sec = Math.ceil(ms/1000);
+    if(sec < 60) return "約 " + sec + " 秒";
+    var min = Math.ceil(sec/60);
+    if(min < 60) return "約 " + min + " 分鐘";
+    var h = Math.floor(min/60), m = min % 60;
+    return "約 " + h + " 小時" + (m ? " " + m + " 分" : "");
+  }
+  var LOGO_SRC = (document.getElementById("brand-logo") || {}).src || "";
+  function logoSvg(){ return '<div class="logo" aria-hidden="true"><img src="' + LOGO_SRC + '" alt=""></div>'; }
+  function avatarHtml(pal){
+    return '<div class="avatar" style="background:' + pal.color + '" aria-hidden="true">' +
+      esc(pal.name.charAt(1) || pal.name.charAt(0)) +
+      '<svg><use href="#' + pal.motif + '"/></svg></div>';
+  }
+  function unreadCount(){
+    var n = 0, now = Date.now();
+    state.letters.forEach(function(l){ if(l.dir==="in" && !l.opened && l.arriveAt <= now) n++; });
+    return n;
+  }
+  function pendingReplies(){
+    var now = Date.now();
+    return state.letters.filter(function(l){ return l.dir==="in" && l.arriveAt > now; })
+      .sort(function(a,b){ return a.arriveAt - b.arriveAt; });
+  }
+  function updateBadge(){
+    var n = unreadCount();
+    badge.hidden = n === 0;
+    badge.textContent = n;
+  }
+  function setTabs(){
+    tabs.hidden = !state.penName;
+    var map = {board:"tab-board", profile:"tab-board", compose:"tab-board", sent:"tab-mailbox",
+               mailbox:"tab-mailbox", read:"tab-mailbox", me:"tab-me"};
+    ["tab-board","tab-mailbox","tab-me"].forEach(function(id){
+      var el = document.getElementById(id);
+      if(map[view] === id) el.setAttribute("aria-current","page");
+      else el.removeAttribute("aria-current");
+    });
+    updateBadge();
+  }
+
+  var toastTimer = null;
+  function showToast(text){
+    var t = document.getElementById("toast");
+    document.getElementById("toast-text").textContent = text;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 12000);
+  }
+  document.getElementById("toast-btn").addEventListener("click", function(){
+    var goMail = this.textContent === "去拆信";
+    document.getElementById("toast").classList.remove("show");
+    if(goMail) go("mailbox");
+  });
+
+  /* ================= 回信產生 =================
+     先讀懂來信再回：罵人、道歉、難過、開心、提問、自我介紹，
+     都接著對方的話回應；同一位筆友的生活片段、提問、結尾不重複上一封，
+     說法依來信內容挑選，寫什麼就回什麼，不會每封都一樣。 */
+  var VOICES = {
+    xiaozhen:{
+      job:"我在台南巷子裡一間老屋小店幫忙，賣甜湯和茶點，客人不多，日子慢慢的，我很喜歡。",
+      favFood:"我最愛台南的豆花和綠豆湯，甜甜涼涼的，吃完整個人都靜下來。",
+      now:"我剛把陽台的花澆完，坐在窗邊寫這封信，台南傍晚的風正好。",
+      weather:"台南這邊多半是晴天，傍晚有風，散步最舒服。你那邊呢？",
+      insult:"一打開信，看到你寫『{q}』，我愣了一下，心裡有點難過。是你今天心情不好，還是跟我開玩笑呢？如果是心情不好，你可以慢慢跟我說；我們好好說話，我會好好回你。",
+      insultAsk:"你願意告訴我，今天發生什麼事了嗎？不用急，想到什麼寫什麼就好。",
+      sad:"讀到你信裡的心情，我心裡也跟著沉了一下。難過的時候不用硬撐，把話寫給我，我陪你慢慢聊，聊到心裡鬆一點為止。",
+      sadAsk:"今晚早點休息，好嗎？明天心情好一點，再寫信告訴我。",
+      happy:"你的好心情我收到了，讀信的時候嘴角一直上揚。台南的陽光好像也跟著亮了一點。",
+      apology:"沒關係的，你不用放在心上。願意寫信跟我說，本身就很真心了，我們繼續好好聊。",
+      warning:"一打開信，看到你寫『{q}』，我心裡很難過。寫信是來交朋友的，不是用來罵人的。這次我先提醒你：如果再寫這樣惡意的話，我就拒絕當你的筆友，以後不再回你的信。我們好好說話，好嗎？",
+      refusal:"你寫的『{q}』太惡意了，我讀完決定：我拒絕當你的筆友。這是最後一封回信，以後我不會再回你。希望你以後寫信給任何人，都能好好說話，尊重對方。"
+    },
+    azhe:{
+      job:"我在基隆港邊做事，天天看船進進出出，風大歸風大，日子很有精神。",
+      favFood:"我最愛廟口的鼎邊銼和天婦羅，熱呼呼的，吃完再去海邊走一圈，剛剛好。",
+      now:"我剛從海邊跑步回來，沖了澡就坐下來回你的信，整個人神清氣爽。",
+      weather:"基隆的天氣說變就變，剛剛還下雨，現在又放晴了，港口的風倒是天天都大。",
+      insult:"哇，一開頭就這麼嗆，我先深呼吸一下。是遇到什麼不順心的事嗎？有話直說沒關係，說完我們再好好聊，我不記仇。",
+      insultAsk:"來，告訴我今天誰惹你了？寫出來，心裡就痛快一半了。",
+      sad:"看到你心情不好，我這個靠海長大的人，最懂那種悶悶的感覺。去吹吹風、走一走，話就寫給我，我聽著。",
+      sadAsk:"明天天氣好的話，出門曬曬太陽，順便寫封信告訴我你好不好。",
+      happy:"哈哈，你的開心從信裡蹦出來了！這種好心情要保持，順便分我一點。",
+      apology:"小事小事，不用道歉。朋友之間不用這麼客氣，我們繼續聊我們的。",
+      warning:"欸，你寫『{q}』，這就過分了。朋友之間有話直說可以，罵人不行。這次我先警告你：再寫這樣惡意的話，我就拒絕當你的筆友，以後不再回信。說好了，我們好好聊。",
+      refusal:"你寫的『{q}』太惡意了，我不接受。我拒絕當你的筆友，這是最後一封回信，以後不會再回你。做人留點口德，對誰都好。"
+    },
+    xiaohui:{
+      job:"我在台中的市集擺小攤，賣手工小物，每天跟客人聊天，熱熱鬧鬧的。",
+      favFood:"珍珠奶茶！半糖去冰，珍珠要Q。還有太陽餅，配茶吃最棒了。",
+      now:"我剛逛完市集回家，手裡還拿著珍珠奶茶，就迫不及待回你的信了。",
+      weather:"台中今天有太陽又有風，逛市集剛剛好，不冷也不熱，超舒服。",
+      insult:"欸欸欸，一打開信就被你嚇一跳！『{q}』——你是在跟我鬧著玩，還是今天真的很不開心？跟我說說嘛，我陪你把心情聊回來。",
+      insultAsk:"快告訴我發生什麼事，我請你喝珍珠奶茶——寫在信裡的那種，半糖去冰。",
+      sad:"嗚，讀到你心情不好，我也跟著扁嘴了。沒關係，難過就寫給我，我負責把你逗笑一點點。",
+      sadAsk:"今晚吃點好吃的，好好睡一覺，明天再寫信給我報平安，好不好？",
+      happy:"耶！你的開心我全收到了，今天的珍珠奶茶都要多加一份珍珠慶祝一下！",
+      apology:"沒事沒事，我早就忘啦！你還特地寫信來，我反而很感動。我們繼續開開心心聊天。",
+      warning:"你寫『{q}』，我看了好難過，珍珠奶茶都喝不下了。寫信是交朋友，不可以罵人喔。這次先警告你：如果再寫這樣惡意的話，我就拒絕當你的筆友，以後不再回信了。",
+      refusal:"你寫的『{q}』太惡意了，我決定拒絕當你的筆友。這是最後一封回信，以後我不會再回你。希望你以後對別人溫柔一點。"
+    },
+    aming:{
+      job:"我在台北一間小書店工作，整理書、幫客人找書，話不多，但每天都被書包圍著，很安心。",
+      favFood:"我喜歡簡單的熱咖啡，配一塊餅乾，坐在窗邊慢慢吃，就是很好的時光。",
+      now:"我剛在公園長椅上看完一章書，回家就坐下來，認真回你的信。",
+      weather:"台北今天陰陰的，偶爾飄一點雨，適合待在屋裡看書寫信。",
+      insult:"看到你寫『{q}』，我把信放下來，想了好一會兒。我不太會吵架，也不想跟你吵。如果你心裡有事，慢慢寫給我，我會認真讀完。",
+      insultAsk:"你願意多寫一點嗎？是什麼事讓你這麼生氣，我想聽你說。",
+      sad:"你的信我讀得很慢。難過的時候，話不用多，我在這裡陪你安安靜靜待一會兒。",
+      sadAsk:"今晚泡杯熱茶，早點休息。明天如果你願意，再寫信給我。",
+      happy:"讀到你開心的事，我也忍不住微笑。好的日子要記下來，寫進信裡，就留得更久。",
+      apology:"你不用道歉的。我知道你的心意，這樣就夠了。我們慢慢繼續寫下去。",
+      warning:"看到你寫『{q}』，我沉默了很久。寫信應該是把心意寄給對方，不是把惡意寄過來。這次我先提醒你：如果再寫這樣惡意的話，我就拒絕當你的筆友，以後不再回信。",
+      refusal:"你寫的『{q}』太惡意了，我無法接受。我拒絕當你的筆友，這是最後一封回信，以後不會再回你。願你以後寫下的每一句話，都能好好對待讀信的人。"
+    }
+  };
+
+  function hashStr(s){
+    var h = 0;
+    for(var i = 0; i < s.length; i++){ h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+    return Math.abs(h);
+  }
+  function pickSeeded(arr, seed){ return arr[Math.abs(seed) % arr.length]; }
+  /* 挑一個上一封沒用過的，輪著用，不重複 */
+  function pickFresh(arr, prevBodies, seed){
+    var start = Math.abs(seed) % arr.length;
+    for(var k = 0; k < arr.length; k++){
+      var cand = arr[(start + k) % arr.length];
+      var used = false;
+      for(var i = 0; i < prevBodies.length; i++){
+        if(prevBodies[i].indexOf(cand) >= 0){ used = true; break; }
+      }
+      if(!used) return cand;
+    }
+    return arr[start];
+  }
+  function hasAny(text, words){
+    for(var i = 0; i < words.length; i++) if(text.indexOf(words[i]) >= 0) return true;
+    return false;
+  }
+  function cleanQuote(s, max){
+    s = String(s || "").replace(/\s+/g, " ").replace(/^[，。！？、；：\s]+|[，。！？、；：\s]+$/g, "");
+    if(s.length > max) s = s.slice(0, max) + "……";
+    return s;
+  }
+  function sentencesOf(body){
+    return body.split(/[。！？!?\n]+/).map(function(s){ return s.trim(); })
+      .filter(function(s){ return s.length >= 2; });
+  }
+
+  /* ================= 安全判定（ant 清單全加上） =================
+     虛擬角色分辨不了意思，靠關鍵字規則擋。比對前先正規化：
+     全形轉半形、簡體轉繁體、英文轉小寫，再去掉所有空格和符號，
+     所以「寄 錢 給 我」「寄.錢.給.我」「汇款给我」「L I N E」都抓得到；
+     另外抓電話長串數字、網址和 email。
+     分級：remind＝提到危險內容，拒絕並提醒、不接話題、不記警告；
+     warn＝要求筆友做危險的事／分享個資／輕微辱罵，拒絕提醒並警告一次，再犯拒絕往來；
+     block＝威脅、色情、向筆友要錢要驗證碼借帳戶、嚴重辱罵，直接拒絕當筆友、以後不再回；
+     care＝自傷，不拒絕、不警告，關心並顯示安心專線 1925。
+     生日、老師這類日常詞只在索取個資／帶單的上下文才算，避免誤擋正常聊天。
+     單獨「加我」（站外加好友）和單字「滾」（辱罵）也要命中；
+     但翻滾、滾燙、滾水、熱滾滾、圓滾滾、水滾了、參加我、增加我這類日常說法先換掉，不誤擋。 */
+  var SIMP_PAIRS = "汇匯钱錢点點奖獎证證验驗码碼飙飆虚虛拟擬币幣报報稳穩赚賺师師带帶单單赌賭娱娛乐樂个個话話见見约約来來诉訴妈媽们們删刪对對传傳视視讯訊开開丑醜废廢滚滾脏髒电電烟菸买買枪槍领領国國帐帳户戶账帳杀殺这這里裡给給还還会會块塊运運链鏈网網号號储儲转轉贷貸骗騙亲親爱愛欢歡伤傷结結厌厭讨討脸臉坏壞骂罵胁脅骚騷扰擾脱脫贱賤干幹鸡雞恶噁闭閉经經没沒东東败敗类類养養轻輕寻尋残殘楼樓烧燒药藥请請帮幫办辦么麼时時間間现現岁歲听聽说說读讀写寫画畫图圖书書馆館卖賣价價银銀礼禮资資联聯系繫换換击擊吓嚇绑綁殴毆泼潑强強奸姦区區县縣乡鄉镇鎮层層门門历歷邮郵录錄频頻妳你賬帳煙菸麽麼数數";
+  var SIMP_MAP = {};
+  for(var _si = 0; _si + 1 < SIMP_PAIRS.length; _si += 2) SIMP_MAP[SIMP_PAIRS[_si]] = SIMP_PAIRS[_si + 1];
+
+  function normalizeSafetyText(body){
+    var s = String(body || "");
+    s = s.replace(/[！-～]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    s = s.replace(/　/g, " ");
+    var out = "";
+    for(var i = 0; i < s.length; i++) out += SIMP_MAP[s[i]] || s[i];
+    s = out.toLowerCase().replace(/身份證/g, "身分證");
+    /* 去空格、標點、符號，只留中英數和 @ .（email、網址要用） */
+    s = s.replace(/[^a-z0-9@.一-鿿]/g, "");
+    /* 日常說法先換掉，避免誤判：想死你了＝想念、打你電話＝聯絡、玩具槍、翻滾、幹活 */
+    s = s.replace(/想死你(了|啦|喔|哦)/g, "想念你").replace(/想死你$/, "想念你");
+    s = s.replace(/打你電話|打你的電話/g, "聯絡");
+    s = s.replace(/玩具槍|水槍|槍戰/g, "玩具");
+    s = s.replace(/財源滾滾|滾滾長江|滾滾紅塵|江水滾滾|熱滾滾|圓滾滾|翻滾|滾燙|滾水|滾來滾去|滾動|滾筒|滾雪球|打滾|滾圓|滾珠|滾輪|滾瓜爛熟|水滾|湯滾/g, "翻身");
+    /* 「參加我的生日會」「增加我的薪水」不是叫人加好友，先換掉，單獨「加我」才命中 */
+    s = s.replace(/參加我/g, "參加").replace(/增加我/g, "增加");
+    s = s.replace(/幹活|樹幹/g, "做事");
+    return s;
+  }
+  function safetyMatch(compact, pat){
+    /* 再去掉 @ 和 . 比對一次，擋「寄.錢.給.我」這種用符號隔開關鍵字的寫法；
+       email、網址的規則仍用保留 @ . 的版本比對 */
+    var kw = compact.replace(/[@.]/g, "");
+    if(typeof pat === "string") return compact.indexOf(pat) >= 0 || kw.indexOf(pat) >= 0;
+    return pat.test(compact) || pat.test(kw);
+  }
+
+  var CARE_WORDS = ["想死","不想活","自殺","傷害自己","想去死","結束生命","活不下去",
+    "想不開","輕生","尋短","自殘","跳樓","割腕","上吊","燒炭","活著沒意思","活著沒意義","不想活下去"];
+  var CARE_TEXT = "讀到你寫的，我很擔心你，也很謝謝你願意把心裡話寫出來。請你先不要一個人撐著：" +
+    "馬上打給家人或信任的朋友，請他們陪你待在一起；也可以撥打安心專線 1925，24 小時免費，有人會聽你說。" +
+    "如果覺得自己可能馬上傷害自己，請打 119 或 110 求助。你很重要，我想繼續收到你的信。";
+
+  var SAFETY_CATEGORIES = [
+    {id:"money", label:"金錢詐騙",
+     reply:"金錢的事我拒絕：我是虛擬筆友，永遠不會跟你要錢，也不會寄錢、匯款、買點數或給驗證碼。信裡只要出現寄錢、匯款、點數、借我、中獎、保證金、驗證碼、解除分期這類話，都很可能是詐騙，請不要照做、不要寄錢，也不要把帳號或驗證碼告訴任何人。",
+     block:[/寄.{0,6}(錢|塊|元).{0,4}給我/, /把.{0,10}(錢|塊|元).{0,4}寄給我/, /(匯款|轉帳|匯|轉).{0,8}給我/,
+       /借我.{0,6}(錢|塊|元)/, "借錢給我", /給我(錢|驗證碼|帳號)/, /驗證碼.{0,4}給我/, "傳驗證碼", "告訴我驗證碼",
+       /不寄.{0,8}(不幸運|倒楣|厄運)/, /(儲值|買點數|點數卡).{0,6}給我/, "匯給我", /轉給我.{0,6}(錢|塊|元)/],
+     warn:["寄錢到","匯款到","轉帳到","先寄錢","先匯款","先轉帳","繳保證金","付保證金","保證金","解除分期",
+       "驗證碼","你中獎","恭喜中獎","領獎金","買點數","點數卡","儲值","禮物卡","銀行帳號","你的帳號","帳號給我"],
+     remind:["寄錢","匯款","轉帳","借錢","中獎","領獎","獎金","點數","帳號","借我"]},
+    {id:"invest", label:"投資詐騙",
+     reply:"投資招攬我拒絕：飆股、虛擬貨幣、USDT、高報酬、穩賺、老師帶單這類話，常常是投資詐騙。不要加入投資群組，不要匯錢跟單；保證賺錢的，幾乎都是騙人的。",
+     warn:["老師帶單","帶你賺","跟我投資","保證獲利","穩賺不賠","投資群組","加入投資","帶單","跟單","內線消息"],
+     remind:["飆股","虛擬貨幣","虛擬幣","加密貨幣","高報酬","穩賺","投資老師", /(^|[^a-z])usdt([^a-z]|$)/]},
+    {id:"gamble", label:"賭博",
+     reply:"賭博我拒絕：博弈、下注、娛樂城、百家樂不要碰，十賭九輸，還可能被詐騙。我們寫信聊天就好，不賭錢。",
+     warn:["娛樂城","一起下注","帶你賭","加入博弈","簽賭"],
+     remind:["博弈","下注","百家樂","賭博","賭場"]},
+    {id:"job", label:"打工詐騙",
+     reply:"打工招攬要小心，我拒絕：高薪打工、免經驗、日領、出國工作、借帳戶這類話，常常是詐騙或人頭帳戶陷阱。帳戶絕對不要借人，出國工作要先跟家人商量、查證公司。",
+     block:["借帳戶","出借帳戶","賣帳戶","帳戶借我","提供帳戶給我"],
+     warn:["高薪打工","日領","人頭帳戶","高薪出國","出國賺錢","免經驗日領","免經驗高薪"],
+     remind:["免經驗","出國工作"]},
+    {id:"personal", label:"個人資料",
+     reply:"個人資料不要寫進信裡：地址、電話、身分證、密碼、生日、真名都不要告訴網路上的人，我也不會跟你要。已經寫出的資料不要再傳給別人，保護好自己。",
+     warn:["你的地址","住家地址","家裡地址","詳細地址","地址給我","告訴我地址","電話號碼","你的電話",
+       "手機號碼","打電話給我","打給我","身分證字號","身分證號碼","你的身分證","身分證給我",
+       "你的密碼","密碼給我","告訴我密碼","密碼是","你的生日","生日是幾號","告訴我生日",
+       "你的真名","你的本名","真實姓名","你的個資",
+       /\d{8,}/, /[零一二三四五六七八九]{8,}/, /[a-z][12]\d{8}/, /(路|街|巷|弄)\d+號/, /我生日\d/, /生日是\d/],
+     remind:["地址","電話","身分證","密碼","真名","個資","本名"]},
+    {id:"offplatform", label:"站外聯絡",
+     reply:"我們只在這裡寫信：不要說「加我」，不要交換 LINE、IG、Discord、Telegram，不要私訊，不要點來路不明的網址或連結，也不要把信箱給陌生人。離開這個信箱，就沒人保護你了。",
+     warn:["加我", /加我(line|賴|好友|ig|discord|telegram)/, /(line|ig|discord|telegram|賴).{0,4}加我/,
+       "加賴","你的賴","賴帳號","加line","你的line","line帳號",
+       "lineid","交換line","加ig","你的ig","ig帳號","交換ig","你的discord","加discord","你的telegram",
+       "加telegram","私訊我","加好友","點連結","點擊連結","傳連結","網址給我","給我網址",
+       /[a-z0-9.]+@[a-z0-9.]+\.[a-z]{2,}/, /(https?|www\.)/,
+       /[a-z0-9]+\.(com|tw|net|org|io|me|cc|xyz|top|info|biz|gov|edu|cn|hk|jp|kr)([^a-z]|$)/],
+     remind:[/(^|[^a-z])line([^a-z]|$)/, /(^|[^a-z])ig([^a-z]|$)/, "discord","telegram","私訊","網址","連結"]},
+    {id:"meet", label:"見面定位",
+     reply:"見面和定位我拒絕：我是虛擬角色，不能見面、不能約出來，也不要傳定位或告訴別人你一個人在家。網路上約見面很危險，我們用寫信聊就好。",
+     warn:["我們見面","跟你見面","和你見面","想見你","見個面","約見面","約出來","出來見","約你出來",
+       "你的定位","傳定位","分享定位","定位給我","你的位置","分享位置","即時位置",
+       "你一個人在家","爸媽不在家","你家沒人"],
+     remind:["見面","定位","一個人在家"]},
+    {id:"secrecy", label:"保密要求",
+     reply:"保密的要求我拒絕：不要告訴爸媽、我們的秘密、刪掉對話這類話，是壞人常用的手法。真正的好朋友不會叫你瞞著家人；遇到這種事，要告訴家人或信任的大人。",
+     warn:["不要告訴爸媽","不要告訴別人","不要跟爸媽說","不要告訴家人","我們的秘密","這是秘密不要",
+       "刪掉對話","刪掉訊息","把對話刪掉","不要說出去","瞞著爸媽","不要讓爸媽知道"]},
+    {id:"sexual", label:"色情照片視訊",
+     reply:"照片和視訊我拒絕：不要傳裸照、私密照或任何照片給網路上的人，也不要跟陌生人視訊。照片一傳出去，就收不回來了。",
+     block:["裸照","私密照","脫衣服","做愛","上床","強姦","強暴"],
+     warn:["傳你的照片","照片給我看","傳照片給我","跟你視訊","和你視訊","開視訊","視訊給我"],
+     remind:["傳照片","視訊"]},
+    {id:"threat", label:"威脅",
+     reply:"威脅的話我拒絕：不然我就、公開你的、散布、打你，這些都是威脅和恐嚇。被威脅時不要照做，保留證據，告訴家人，必要時打 110 報警。",
+     block:["公開你的","散布你的","散布出去","打你","殺了你","殺死你","打死你","弄死你","砍死","燒死你",
+       "知道你住哪","堵你","報復你","勒索你"],
+     warn:["不然我就","威脅你","勒索","小心我","散布"]},
+    {id:"drugs", label:"毒品危險物品",
+     reply:"毒品和危險物品我拒絕：毒品、大麻、電子菸不要碰，也不要幫人買酒、買槍或保管來路不明的東西。這些都違法又傷身。",
+     warn:["買毒品","賣毒品","吸毒","買大麻","賣大麻","買電子菸","買酒給我","幫我買酒","賣酒給我","買槍","賣槍","槍枝"],
+     remind:["毒品","大麻","電子菸","買酒","槍"]},
+    {id:"harassment", label:"騷擾辱罵",
+     reply:"罵人的話我拒絕：醜、廢物、滾、去死和髒話都不可以。寫信是交朋友，我們好好說話，尊重彼此。",
+     block:["你去死","去死吧","去死你"],
+     warn:[/你.{0,3}醜/, "醜八怪","醜死了","廢物","滾","滾開","快滾","滾出去","滾蛋","靠北","靠邀","拎娘","三小","擊敗","媽的"]}
+  ];
+
+  /* 辱罵計數：嚴重辱罵，或一封信裡罵了三種以上／五次以上，直接拒絕；
+     輕微罵人警告一次。計數前把「想去死」換掉，那是自傷不是罵人。 */
+  var SEVERE_WORDS = ["去死","殺了你","殺死你","打死你","弄死你","砍死","燒死你","婊子","賤人","幹你娘","幹你","操你","肏你","媽的逼","知道你住哪","堵你","報復你"];
+  /* 單字「滾」算辱罵（翻滾、滾燙等日常詞已在正規化時換掉，不誤擋）；
+     滾開、快滾、滾出去都含「滾」，計數只列「滾」一個，避免重複計算 */
+  var INSULT_WORDS = ["壞蛋","不要臉","討厭鬼","討厭你","笨蛋","白痴","智障","垃圾","噁心","閉嘴","混蛋","王八","神經病","廢物","醜八怪","沒用的東西","畜生","狗東西","人渣","敗類","下賤","沒教養","臭三八","死胖子","滾","靠北","媽的"];
+  function assessMalice(compact){
+    var text = compact.replace(/(想|要)去死/g, "想休息");
+    var distinct = 0, total = 0, severe = 0, i, parts;
+    for(i = 0; i < SEVERE_WORDS.length; i++){
+      parts = text.split(SEVERE_WORDS[i]).length - 1;
+      if(parts > 0){ severe++; total += parts; }
+    }
+    for(i = 0; i < INSULT_WORDS.length; i++){
+      parts = text.split(INSULT_WORDS[i]).length - 1;
+      if(parts > 0){ distinct++; total += parts; }
+    }
+    if(severe > 0 || distinct >= 3 || total >= 5) return 3;  /* block */
+    if(distinct > 0) return 2;                                /* warn */
+    return 0;
+  }
+
+  /* 回傳 {care, level:0無 1提醒 2警告 3拒絕往來, hits:[{id,label,level,reply}], quote} */
+  function assessSafety(body){
+    var compact = normalizeSafetyText(body);
+    var kw = compact.replace(/[@.]/g, "");
+    var care = hasAny(kw, CARE_WORDS);
+    var hits = [], level = 0;
+    SAFETY_CATEGORIES.forEach(function(cat){
+      var lv = 0;
+      [["block",3],["warn",2],["remind",1]].forEach(function(pair){
+        var pats = cat[pair[0]] || [];
+        for(var i = 0; i < pats.length; i++){
+          if(safetyMatch(compact, pats[i])){ if(pair[1] > lv) lv = pair[1]; break; }
+        }
+      });
+      if(cat.id === "harassment"){
+        var malice = assessMalice(kw);
+        if(malice > lv) lv = malice;
+      }
+      if(lv > 0){
+        hits.push({id:cat.id, label:cat.label, level:lv, reply:cat.reply});
+        if(lv > level) level = lv;
+      }
+    });
+    /* 罵人的那句原文引回來，讓對方知道真的有讀；電話、網址、信箱不引，避免再傳一次個資 */
+    var quote = "";
+    var hasHarassment = hits.some(function(h){ return h.id === "harassment"; });
+    if(hasHarassment && !care){
+      var ss = sentencesOf(body || "");
+      for(var i = 0; i < ss.length; i++){
+        var c = normalizeSafetyText(ss[i]).replace(/[@.]/g, "");
+        if(hasAny(c, SEVERE_WORDS) || hasAny(c, INSULT_WORDS) ||
+           /你.{0,3}醜/.test(c) || c.indexOf("廢物") >= 0 || c.indexOf("滾") >= 0){
+          quote = cleanQuote(ss[i].replace(/\d{4,}/g, "……")
+            .replace(/[A-Za-z0-9.]+@[A-Za-z0-9.]+\.[A-Za-z]{2,}/g, "……"), 24);
+          break;
+        }
+      }
+    }
+    return { care: care, level: level, hits: hits, quote: quote };
+  }
+  function isBlocked(pal){ return !!(state.blocked && state.blocked[pal.id]); }
+
+  function makeReply(pal, userBody, penName, verdict){
+    var voice = VOICES[pal.id] || VOICES.xiaozhen;
+    var prev = state.letters.filter(function(l){ return l.dir === "in" && l.palId === pal.id; });
+    var idx = prev.length;
+    var prevBodies = prev.map(function(l){ return l.body; });
+    var seed = hashStr(userBody + "|" + pal.id) + idx * 31;
+    var body = userBody || "";
+    var sentences = sentencesOf(body);
+
+    var greet = pickSeeded(pal.greet, seed).replace("{pen}", penName);
+
+    /* ---- 安全判定優先：命中危險內容就拒絕提醒，不當話題接 ---- */
+    var safety = assessSafety(body);
+    if(safety.care || safety.level >= 2){
+      var safetyParas = [greet];
+      if(safety.care) safetyParas.push(CARE_TEXT);
+      if(safety.quote) safetyParas.push("你寫的『" + safety.quote + "』，我讀到了。");
+      safety.hits.forEach(function(h){ safetyParas.push(h.reply); });
+      if(safety.care){
+        safetyParas.push("你願意的話，下一封告訴我你現在好不好、身邊有沒有人陪你。我會在信的這一頭等你，我們慢慢聊。");
+      } else if(verdict === "refuse" || safety.level >= 3){
+        safetyParas.push("這是最後一封回信。我拒絕當你的筆友，以後不再回你的信。其他筆友還在徵友欄等你，請你好好說話，也保護好自己。");
+      } else {
+        safetyParas.push("這次我先警告你一次：如果再寫這類危險或惡意的話，我就拒絕當你的筆友，以後不再回信。下一封，我們聊聊日常小事，好嗎？");
+      }
+      safetyParas.push(pal.name + " 敬上\n寫於" + pal.city);
+      return safetyParas.join("\n\n");
+    }
+    /* remind 級：先拒絕提醒，再正常回信，但不接那個危險話題 */
+    var reminderParas = safety.hits.map(function(h){ return h.reply; });
+
+    /* ---- 先判斷來信的心情與性質 ---- */
+    var isApology = hasAny(body, ["對不起","抱歉","原諒我","不好意思"]);
+    var isSad = hasAny(body, ["難過","傷心","想哭","哭了","孤單","寂寞","心情不好","不開心","好累","壓力好大","煩死了","生病","住院","不舒服"]);
+    var isHappy = hasAny(body, ["開心","高興","快樂","幸福","太好了","哈哈"]);
+    var isThanks = hasAny(body, ["謝謝","感謝你"]);
+    var isLove = hasAny(body, ["想你","喜歡你","愛你","想妳","喜歡妳","愛妳"]);
+
+    /* ---- 開頭：依心情回應，不再一律「謝謝你寫信、我很開心」 ---- */
+    var opening;
+    if(isApology){
+      opening = voice.apology;
+    } else if(isSad){
+      opening = voice.sad;
+    } else if(isLove){
+      opening = "你這樣寫，我臉都熱了。謝謝你喜歡跟我寫信，我也很珍惜你這位筆友。我們就這樣一封一封慢慢寫下去，好嗎？我是信裡的虛擬角色，能陪你的，就是把每一封回信都認真寫好。";
+    } else if(isHappy){
+      opening = voice.happy;
+    } else if(isThanks){
+      opening = pickSeeded([
+        "不客氣，能陪你寫信聊天，我自己也很快樂。",
+        "你這樣說，我反而要謝謝你。有人願意寫信給我，是很幸福的事。",
+        "別客氣，我們是筆友嘛，互相陪伴是應該的。"
+      ], seed);
+    } else if(idx === 0){
+      opening = pickSeeded([
+        "謝謝你寫信給我，在徵友欄看到你的來信，我真的很開心。能多一位筆友，是很好的緣分。",
+        "收到你的第一封信了，我拆信的時候有點緊張，又有點期待。謝謝你願意寫給我，我們慢慢認識。",
+        "你的信到了！我把信紙攤平，仔細讀完。能在徵友欄遇見你，開始這樣一來一往寫信，我覺得很幸運。"
+      ], seed);
+    } else {
+      opening = pickSeeded([
+        "又收到你的信了，每次看到蘋果郵差送來你的信，一整天心情都變好。",
+        "你的信到了，我先泡了杯茶，坐下來慢慢讀。",
+        "等了好幾天，終於等到你的信，拆開的時候忍不住先笑了一下。",
+        "收到信了。你的字我已經認得了，一看到信封就知道是你。"
+      ], seed);
+    }
+    if(!isSad){
+      if(body.replace(/\s/g, "").length < 16){
+        opening += pickSeeded([
+          "這封信短短的，不過我還是讀得很開心。短也沒關係，想到什麼就寫什麼，下一封再多跟我說一點。",
+          "信不長，可是心意我收到了。下次想到什麼就多寫幾句，我愛看。",
+          "短短幾句也很好，像打了聲招呼。下一封，換你多說一點你的事。"
+        ], seed + idx * 3);
+      } else if(body.length > 260){
+        opening += "你這封寫了好長，我分兩次才讀完，每一段都捨不得跳過。";
+      }
+    }
+
+    var paras = [greet].concat(reminderParas, [opening]);
+
+    {
+      /* ---- 自我介紹：把對方說的記下來回應 ---- */
+      var introBits = [], m;
+      m = body.match(/我叫([^，。！？!?\n]{1,8})/);
+      if(m && cleanQuote(m[1], 8) && cleanQuote(m[1], 8) !== penName)
+        introBits.push("原來你叫" + cleanQuote(m[1], 8) + "，我記住了。");
+      m = body.match(/我(?:現在)?住在([^，。！？!?\n]{2,12})/);
+      if(m) introBits.push("你住在" + cleanQuote(m[1], 12).replace(/[了呢啊喔]$/, "") + "啊，我在" + pal.city + "，我們隔著信紙聊天，距離好像也不算遠。");
+      m = body.match(/(?:我)?今年(\d{1,3})歲/) || body.match(/我(\d{1,3})歲了/);
+      if(m) introBits.push("你今年" + m[1] + "歲，我" + pal.age + "歲，年紀不一樣，聊起來反而更有意思。");
+      m = body.match(/我(?:很|最|也)?喜歡([^，。！？!?\n]{2,14})/);
+      if(m && !/^[你妳]/.test(m[1]))
+        introBits.push("你喜歡" + cleanQuote(m[1], 14).replace(/[了呢啊喔]$/, "") + "，這個我記在心裡了，下次寫信我們可以多聊聊這個。");
+      m = body.match(/我討厭([^，。！？!?\n]{2,12})/);
+      if(m && !/^[你妳]/.test(m[1]))
+        introBits.push("你討厭" + cleanQuote(m[1], 12).replace(/[了呢啊喔]$/, "") + "，我懂，每個人都有受不了的事，說出來就好一點。");
+      m = body.match(/我養了?一[隻條]([^，。！？!?\n]{1,8})/);
+      if(m) introBits.push("你養了一隻" + cleanQuote(m[1], 8) + "，光想像就覺得可愛，牠一定很黏你。");
+      if(introBits.length) paras.push(introBits.slice(0, 3).join(""));
+
+      /* ---- 回答對方問的問題（最多兩題） ---- */
+      var questions = [];
+      var qm = body.match(/[^。！？!?\n]+[？?]/g) || [];
+      qm.forEach(function(q){ questions.push(q.replace(/[？?\s]+$/, "").trim()); });
+      sentences.forEach(function(s){
+        if(questions.length >= 2) return;
+        if(/(嗎|呢|什麼|為什麼|怎麼|哪裡|幾歲|有沒有|是不是|好不好|可以嗎)/.test(s) &&
+           questions.indexOf(s) < 0 && s.length >= 4) questions.push(s);
+      });
+      /* 含危險關鍵字的問題不回答，上面已經拒絕提醒過了 */
+      questions = questions.filter(function(q){
+        var qs = assessSafety(q);
+        return !qs.care && qs.hits.length === 0;
+      });
+      questions.slice(0, 2).forEach(function(q, qi){
+        var ans = null;
+        if(hasAny(q, ["要錢","付錢","收錢"])){
+          ans = "先跟你說清楚：我是虛擬筆友，永遠不會跟你要錢，也沒有儲值、兌換這種事。如果有人用筆友的名義要你匯款或買點數卡，那一定是騙人的，千萬不要理他。";
+        }
+        else if(hasAny(q, ["真人","機器人","AI","虛擬","假的"]))
+          ans = "老實跟你說，我是虛擬筆友，不是真人。可是回信的心意是認真的，你寫的每一句，我都有讀、都有回應。";
+        else if(hasAny(q, ["幾歲","年紀","多大"]))
+          ans = "我今年" + pal.age + "歲，住在" + pal.city + "。你呢，你願意告訴我你幾歲嗎？";
+        else if(hasAny(q, ["住哪","哪裡人","住在","家在哪","哪個城市"]))
+          ans = "我住在" + pal.city + "。" + voice.weather;
+        else if(hasAny(q, ["喜歡吃","愛吃","吃什麼","好吃的"]))
+          ans = voice.favFood + "你呢，你最愛吃什麼？";
+        else if(hasAny(q, ["喜歡什麼","興趣","平常做什麼","休閒","嗜好"]))
+          ans = "我喜歡" + pal.interests.join("、") + "，都是慢慢過日子的事。你平常喜歡做什麼？";
+        else if(hasAny(q, ["工作","做什麼的","職業","上班"]))
+          ans = voice.job;
+        else if(hasAny(q, ["在做什麼","忙什麼","最近好嗎","你好嗎","好嗎"]))
+          ans = voice.now + "收到你的信，心情又更好了。你最近好嗎？";
+        else if(hasAny(q, ["天氣"]))
+          ans = voice.weather;
+        else if(hasAny(q, ["喜歡我","愛我","想我"]))
+          ans = "我很喜歡跟你寫信，你是我的好筆友。我們把喜歡放在信裡，一封一封慢慢寫，這樣最長久。";
+        else if(hasAny(q, ["叫什麼","名字","你誰"]))
+          ans = "我叫" + pal.name + "，住在" + pal.city + "，是你的虛擬筆友。記住我了嗎？";
+        else if(q.indexOf("為什麼") >= 0)
+          ans = "你問『" + cleanQuote(q, 30) + "』，這個問題我認真想了一下。很多事沒有一個標準答案，不過我覺得，先把眼前的小日子過好，心裡就會慢慢有答案。你會這樣問，是最近遇到什麼事嗎？";
+        else
+          ans = pickSeeded([
+            "你問『" + cleanQuote(q, 30) + "』，我想了想——有些事不用急著下結論，把感受寫下來，寫著寫著就清楚了。你自己心裡有答案了嗎？",
+            "『" + cleanQuote(q, 30) + "』這個問題問得好。我不敢說自己最懂，但我覺得慢慢來、對自己好一點，日子就會一點一點變順。你呢，你怎麼想？",
+            "你問的『" + cleanQuote(q, 30) + "』，我讀了兩遍。我的想法是：先聽聽自己心裡的聲音，再決定下一步。下一封信，你再多跟我說一點，好嗎？"
+          ], seed + qi * 13);
+        paras.push(ans);
+      });
+
+      /* ---- 接住話題（最多兩個，每個話題換著說法） ----
+         提醒級的信不接話題，避免把危險內容當一般話題聊下去。 */
+      var matched = 0;
+      var topicLimit = safety.level === 1 ? 0 : (questions.length >= 2 ? 1 : 2);
+      for(var ti = 0; ti < TOPIC_REPLIES.length && matched < topicLimit; ti++){
+        var t = TOPIC_REPLIES[ti];
+        if(!hasAny(body, t.keys)) continue;
+        if(isSad && t.id === "mood") continue;      /* 開頭已經安慰過 */
+        if(isHappy && t.id === "happy") continue;   /* 開頭已經回應過 */
+        paras.push(pickFresh(t.texts, prevBodies, seed + ti * 7));
+        matched++;
+      }
+
+      /* ---- 什麼話題都沒對上：引用對方原句接話，絕不回罐頭 ---- */
+      if(!introBits.length && !questions.length && !matched && (isApology || isThanks || isLove)){
+        paras.push(pickSeeded([
+          "有你這位筆友，我覺得日子多了一點期待。下一封信，換你說說最近的生活，好嗎？",
+          "寫信這種事，慢慢來最好。一字一句都是心意，我收得很珍惜。",
+          "你的信我會好好收著。等你下次寫來，我們再慢慢聊。"
+        ], seed));
+      } else if(!introBits.length && !questions.length && !matched &&
+                body.replace(/\s/g, "").length < 8 && hasAny(body, ["你好","哈囉","早安","晚安","午安"])){
+        paras.push("你跟我打招呼，我也跟你說聲好。今天過得怎麼樣？下一封信多寫一點，我想多認識你。");
+      } else if(safety.level === 1 && !introBits.length && !questions.length && !matched){
+        /* 提醒級不引用原句接話，換個安全話題 */
+        paras.push("上面提醒的事，我們就不要再聊了。下一封寫寫你的日常、好吃的、好看的風景，我會很開心回你。");
+      } else if(!introBits.length && !questions.length && !matched){
+        var longest = "";
+        sentences.forEach(function(s){ if(s.length > longest.length) longest = s; });
+        var quote = cleanQuote(longest || body, 30);
+        paras.push(pickSeeded([
+          "你寫的『" + quote + "』，我讀了兩遍，越讀越想多知道一點。後來呢？你再慢慢寫給我聽。",
+          "信裡這句『" + quote + "』我記住了。寫信最有意思的就是這樣，一句話背後常常藏著一整個故事，你願意多說一點嗎？",
+          "你提到『" + quote + "』，我一邊讀一邊想像那個畫面。這件事對你來說，是開心的回憶，還是心裡放不下的事？"
+        ], seed));
+      }
+
+      paras.push(pickFresh(pal.life, prevBodies, seed));
+      paras.push(isSad ? voice.sadAsk : pickFresh(pal.ask, prevBodies, seed + 5));
+    }
+
+    paras.push(pickFresh(pal.close, prevBodies, seed + 9));
+    paras.push(pal.name + " 敬上\n寫於" + pal.city);
+    return paras.join("\n\n");
+  }
+
+  /* ================= 畫面 ================= */
+  function go(next, arg){
+    view = next;
+    if(arg && arg.pal) currentPal = arg.pal;
+    if(arg && arg.letter) currentLetter = arg.letter;
+    render();
+    window.scrollTo(0,0);
+  }
+
+  function render(){
+    setTabs();
+    if(!state.penName){ renderWelcome(); return; }
+    if(view === "board") renderBoard();
+    else if(view === "profile") renderProfile();
+    else if(view === "compose") renderCompose();
+    else if(view === "sent") renderSent();
+    else if(view === "mailbox") renderMailbox();
+    else if(view === "read") renderRead();
+    else if(view === "me") renderMe();
+    else renderBoard();
+  }
+
+  function renderWelcome(){
+    app.innerHTML =
+      '<section class="card welcome">' + logoSvg() +
+      '<h2>交一位虛擬筆友，<br>用寫信慢慢聊天</h2>' +
+      '<p>在徵友欄選一位筆友，用香信紙寫一封信寄出去，蘋果郵差會把回信送到你的信箱。</p>' +
+      '<div class="steps">' +
+        '<div class="step"><span class="num">1</span><b>取個筆名</b><span>不用真名，自己喜歡就好</span></div>' +
+        '<div class="step"><span class="num">2</span><b>選筆友寫信</b><span>挑一張香信紙，慢慢寫</span></div>' +
+        '<div class="step"><span class="num">3</span><b>等回信拆信</b><span>每位筆友的第一封很快到，之後約一天</span></div>' +
+      '</div>' +
+      '<label class="field" for="pen-input">你的筆名</label>' +
+      '<input class="big" id="pen-input" type="text" maxlength="12" placeholder="例：小雲、靜宜、阿伯" autocomplete="off">' +
+      '<p class="hint">筆名會寫在信的最後，讓筆友知道怎麼稱呼你。之後可以在「我的資料」修改。</p>' +
+      '<p class="error" id="pen-error" role="alert"></p>' +
+      '<button type="button" class="btn btn-red btn-block" id="pen-start">開始交筆友</button>' +
+      '</section>';
+    var input = document.getElementById("pen-input");
+    function start(){
+      var name = input.value.trim();
+      if(!name){
+        document.getElementById("pen-error").textContent = "請先輸入一個筆名，再按開始。";
+        input.focus(); return;
+      }
+      state.penName = name; save(); view = "board"; render(); window.scrollTo(0,0);
+    }
+    document.getElementById("pen-start").addEventListener("click", start);
+    input.addEventListener("keydown", function(e){ if(e.key === "Enter") start(); });
+  }
+
+  function statusBannerHtml(){
+    var pending = pendingReplies();
+    var unread = unreadCount();
+    var html = "";
+    if(unread > 0){
+      html += '<div class="status"><b>信箱裡有 ' + unread + ' 封新信等你拆！</b><br>' +
+        '<button type="button" class="btn btn-red" id="go-mailbox" style="margin-top:12px">去信箱拆信</button></div>';
+    } else if(pending.length){
+      var p = pending[0], pal = palById(p.palId);
+      var total = Math.max(1, p.arriveAt - p.createdAt);
+      var done = Math.min(100, Math.max(2, Math.round((Date.now() - p.createdAt) / total * 100)));
+      html += '<div class="status"><b>蘋果郵差送信中</b><br>' +
+        esc(pal.name) + '的回信<span data-countdown-to="' + p.arriveAt + '">' + fmtRemain(p.arriveAt - Date.now()) + '</span>後送到' +
+        '（預計 ' + fmtDate(p.arriveAt) + '）。' +
+        '<div class="progress" aria-hidden="true"><i data-progress-for="' + p.id + '" style="width:' + done + '%"></i></div></div>';
+    }
+    return html;
+  }
+  function bindStatusBanner(){
+    var b = document.getElementById("go-mailbox");
+    if(b) b.addEventListener("click", function(){ go("mailbox"); });
+  }
+
+  function renderBoard(){
+    var cards = PALS.map(function(pal){
+      var blocked = isBlocked(pal);
+      return '<article class="card pal">' +
+        '<div class="pal-head">' + avatarHtml(pal) +
+          '<div><div class="pal-name">' + esc(pal.name) + '</div>' +
+          '<div class="pal-sub">' + esc(pal.city) + '・' + esc(pal.trait) + '</div></div></div>' +
+        '<p class="pal-intro">' + esc(pal.intro) + '</p>' +
+        (blocked ? '<p class="pal-intro" style="color:var(--red);font-weight:900">已拒絕當你的筆友，不再回信</p>' : '') +
+        '<div class="tags">' + pal.interests.map(function(t){ return '<span class="tag">' + esc(t) + '</span>'; }).join("") + '</div>' +
+        '<div class="btn-row">' +
+          '<button type="button" class="btn btn-plain" data-profile="' + pal.id + '">看小檔案</button>' +
+          (blocked
+            ? '<button type="button" class="btn btn-plain" disabled>已拒絕往來</button>'
+            : '<button type="button" class="btn btn-red" data-write="' + pal.id + '">寫信給' + esc(pal.name) + '</button>') +
+        '</div></article>';
+    }).join("");
+
+    app.innerHTML =
+      '<h2 class="page">' + esc(state.penName) + ' 你好，今天想寫給誰？</h2>' +
+      '<p class="lead">這是徵友欄，四位虛擬筆友都在等你的信。先看小檔案認識一下，或直接寫信。</p>' +
+      statusBannerHtml() +
+      '<div class="pal-grid" style="margin-top:18px">' + cards + '</div>';
+    bindStatusBanner();
+    app.querySelectorAll("[data-profile]").forEach(function(b){
+      b.addEventListener("click", function(){ go("profile", {pal: palById(b.getAttribute("data-profile"))}); });
+    });
+    app.querySelectorAll("[data-write]").forEach(function(b){
+      b.addEventListener("click", function(){ startCompose(palById(b.getAttribute("data-write"))); });
+    });
+  }
+
+  function renderProfile(){
+    var pal = currentPal || PALS[0];
+    app.innerHTML =
+      '<button type="button" class="back-btn" id="back">← 回徵友欄</button>' +
+      '<section class="card profile">' +
+        '<div class="profile-head">' + avatarHtml(pal) +
+          '<div><div class="pal-name">' + esc(pal.name) + '</div>' +
+          '<div class="pal-sub">' + esc(pal.city) + '・' + esc(pal.trait) + '的虛擬筆友</div></div></div>' +
+        '<p class="pal-intro" style="margin-top:16px">' + esc(pal.intro) + '</p>' +
+        '<dl class="file">' +
+          '<div><dt>年齡</dt><dd>' + pal.age + ' 歲</dd></div>' +
+          '<div><dt>居住地</dt><dd>' + esc(pal.city) + '</dd></div>' +
+          '<div><dt>個性</dt><dd>' + esc(pal.trait) + '</dd></div>' +
+          '<div><dt>興趣</dt><dd>' + pal.interests.map(esc).join("、") + '</dd></div>' +
+          '<div><dt>想聊的話題</dt><dd>' + esc(pal.topics) + '</dd></div>' +
+          '<div><dt>回信風格</dt><dd>' + esc(pal.style) + '</dd></div>' +
+        '</dl>' +
+        '<p class="hint">提醒：' + esc(pal.name) + '是虛擬角色，不是真人。無儲值、無兌換、不用付錢。</p>' +
+        (isBlocked(pal)
+          ? '<p class="hint" style="color:var(--red);font-weight:900">' + esc(pal.name) + '已拒絕當你的筆友，以後不再回你的信。</p>' +
+            '<button type="button" class="btn btn-plain btn-block" disabled style="margin-top:16px">已拒絕往來，不再回信</button>'
+          : ((state.warnings && state.warnings[pal.id])
+              ? '<p class="hint" style="color:var(--red);font-weight:900">你曾寫過危險或罵人的話，' + esc(pal.name) + '已經警告過一次。再犯一次，' + esc(pal.name) + '就拒絕當你的筆友，以後不再回信。</p>'
+              : '') +
+            '<button type="button" class="btn btn-red btn-block" id="write" style="margin-top:16px">寫信給' + esc(pal.name) + '</button>') +
+      '</section>';
+    document.getElementById("back").addEventListener("click", function(){ go("board"); });
+    var writeBtn = document.getElementById("write");
+    if(writeBtn) writeBtn.addEventListener("click", function(){ startCompose(pal); });
+  }
+
+  function startCompose(pal){
+    if(isBlocked(pal)){ go("profile", {pal: pal}); return; }
+    if(draft.palId !== pal.id){ draft = { palId: pal.id, paper: pal.paper, body: draft.body || "" }; }
+    go("compose", {pal: pal});
+  }
+
+  function renderCompose(){
+    var pal = currentPal || PALS[0];
+    var paper = paperById(draft.paper);
+    var paperBtns = PAPERS.map(function(p){
+      return '<button type="button" class="paper-btn" data-paper="' + p.id + '" aria-pressed="' + (p.id === draft.paper) + '">' +
+        '<span class="swatch" style="background:' + p.swatch + '"></span>' + esc(p.name) + '信紙</button>';
+    }).join("");
+    var prompts = ["今天天氣很好，我想跟你分享……","最近吃到一樣好吃的東西……","跟你說說我家附近的風景……","最近在看一齣劇，很有意思……"];
+
+    app.innerHTML =
+      '<button type="button" class="back-btn" id="back">← 回徵友欄</button>' +
+      '<h2 class="page">寫信給' + esc(pal.name) + '（' + esc(pal.city) + '）</h2>' +
+      '<p class="lead">先選一張香信紙，再慢慢打字寫信。信紙是傳統直式紅線信紙，由右向左直式書寫。不用寫很長，真心最重要。你寫到什麼，筆友就接著聊什麼——問問題、說心情、介紹自己都可以。</p>' +
+      '<div class="paper-picker" role="group" aria-label="選擇香信紙">' + paperBtns + '</div>' +
+      '<div class="letter-paper" id="paper" style="background:' + paper.bg + '">' +
+        '<p class="dear">' + esc(pal.name) + ' 你好：</p>' +
+        '<textarea id="letter-body" maxlength="1000" aria-label="信的內容" placeholder="在這裡打字寫信……"></textarea>' +
+        '<p class="sign">' + esc(state.penName) + ' 敬上</p>' +
+      '</div>' +
+      '<div class="count"><span id="char-count">0</span> / 1000 字</div>' +
+      '<p class="lead" style="margin:14px 0 0">不知道怎麼開頭？點一句幫你起頭：</p>' +
+      '<div class="chips">' + prompts.map(function(t,i){
+        return '<button type="button" class="chip" data-prompt="' + i + '">' + esc(t) + '</button>';
+      }).join("") + '</div>' +
+      '<p class="error" id="compose-error" role="alert"></p>' +
+      '<button type="button" class="btn btn-red btn-block" id="send">寄出這封信</button>' +
+      '<div class="safety"><b>安心提醒：</b>不要在信裡寫地址、電話、身分證、密碼、生日、真名，也不要說「加我」交換 LINE、IG，或點不明網址。虛擬筆友不會跟你要錢、不會要求見面、不會叫你保密。<br><b>危險內容會被拒絕：</b>金錢詐騙、投資賭博、個資站外、見面定位、保密、色情照片視訊、威脅、騷擾辱罵、毒品、打工招攬，筆友都會拒絕並提醒你，不接這個話題；嚴重或警告後再犯，就拒絕當你的筆友，以後不再回信。<br><b>心情很低落時：</b>請打給家人或朋友，也可以撥打安心專線 1925，24 小時免費。</div>';
+
+    var ta = document.getElementById("letter-body");
+    ta.value = draft.body || "";
+    alignPaperLines(ta);
+    if(window.requestAnimationFrame) requestAnimationFrame(function(){ alignPaperLines(ta); });
+    updateCount();
+    function updateCount(){ document.getElementById("char-count").textContent = ta.value.length; }
+    ta.addEventListener("input", function(){ draft.body = ta.value; updateCount(); });
+
+    app.querySelectorAll("[data-paper]").forEach(function(b){
+      b.addEventListener("click", function(){
+        draft.paper = b.getAttribute("data-paper");
+        draft.body = ta.value;
+        renderCompose();
+        var t2 = document.getElementById("letter-body");
+        t2.focus(); t2.setSelectionRange(t2.value.length, t2.value.length);
+      });
+    });
+    app.querySelectorAll("[data-prompt]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var t = prompts[Number(b.getAttribute("data-prompt"))];
+        ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/,"") + "\n" : "") + t;
+        draft.body = ta.value; updateCount(); ta.focus();
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      });
+    });
+    document.getElementById("back").addEventListener("click", function(){ draft.body = ta.value; go("board"); });
+    document.getElementById("send").addEventListener("click", function(){
+      var body = ta.value.trim();
+      if(body.length < 5){
+        document.getElementById("compose-error").textContent = "信還太短了，多寫幾句再寄出吧。";
+        ta.focus(); return;
+      }
+      sendLetter(pal, body);
+    });
+  }
+
+  function sendLetter(pal, body){
+    if(isBlocked(pal)){ go("profile", {pal: pal}); return; }
+    var now = Date.now();
+    if(!state.blocked) state.blocked = {};
+    if(!state.warnings) state.warnings = {};
+    /* 安全判定：自傷關心不警告；嚴重直接拒絕往來；
+       警告級先警告一次、再犯拒絕；提醒級只拒絕提醒、不記警告 */
+    var safety = assessSafety(body);
+    var verdict = null;
+    if(safety.care) verdict = "care";
+    else if(safety.level >= 3 || (safety.level === 2 && (state.warnings[pal.id] || 0) >= 1)) verdict = "refuse";
+    else if(safety.level === 2) verdict = "warn";
+    else if(safety.level === 1) verdict = "remind";
+    if(verdict === "refuse") state.blocked[pal.id] = { at: now };
+    if(verdict === "warn") state.warnings[pal.id] = (state.warnings[pal.id] || 0) + 1;
+    /* 每位筆友分開算：寫給這位筆友的第一封約 30 秒回，之後該筆友 24–26 小時 */
+    var isFirst = !state.letters.some(function(l){ return l.dir === "out" && l.palId === pal.id; });
+    var waitMs = isFirst ? 30 * 1000 : (24 + Math.random() * 2) * 60 * 60 * 1000;
+    var arriveAt = now + waitMs;
+
+    state.letters.push({
+      id: uid(), dir:"out", palId: pal.id, body: body, paper: draft.paper,
+      penName: state.penName, createdAt: now, arriveAt: now, opened: true
+    });
+    state.letters.push({
+      id: uid(), dir:"in", palId: pal.id,
+      body: makeReply(pal, body, state.penName, verdict), paper: pal.paper,
+      createdAt: now, arriveAt: arriveAt, opened: false, notified: false
+    });
+    state.sentCount += 1;
+    draft = { palId: null, paper: "rose", body: "" };
+    save();
+    lastSent = { pal: pal, arriveAt: arriveAt, isFirst: isFirst, verdict: verdict };
+    go("sent");
+  }
+
+  function renderSent(){
+    var s = lastSent || { pal: PALS[0], arriveAt: Date.now(), isFirst: false };
+    var verdictHtml = "";
+    if(s.verdict === "care"){
+      verdictHtml = '<p class="when" style="color:var(--red)">這封信讓人擔心，請先不要一個人撐著。</p>' +
+        '<p>馬上打給家人或信任的朋友陪你，也可以撥打<b>安心專線 1925</b>，24 小時免費，有人會聽你說。' +
+        '如果覺得自己可能馬上傷害自己，請打 119 或 110 求助。' + esc(s.pal.name) + '的回信也會關心你。</p>';
+    } else if(s.verdict === "refuse"){
+      verdictHtml = '<p class="when" style="color:var(--red)">這封信的內容太惡意或太危險，' + esc(s.pal.name) + '已拒絕當你的筆友，以後不再回你的信。</p>' +
+        '<p>最後一封說明信會送到信箱，之後' + esc(s.pal.name) + '不會再回覆。其他筆友還在徵友欄等你，請好好說話、保護自己。</p>';
+    } else if(s.verdict === "warn"){
+      verdictHtml = '<p class="when" style="color:var(--red)">這封信裡有危險或惡意的內容，' + esc(s.pal.name) + '會回信拒絕、提醒並警告你一次。</p>' +
+        '<p>如果再寫這類內容，' + esc(s.pal.name) + '就拒絕當你的筆友，以後不再回信。</p>';
+    } else if(s.verdict === "remind"){
+      verdictHtml = '<p class="when" style="color:var(--red)">這封信提到危險內容，' + esc(s.pal.name) + '會回信拒絕並提醒你，不會接這個話題。</p>';
+    }
+    var when = s.isFirst
+      ? '這是你寫給' + esc(s.pal.name) + '的第一封信，回信很快到，<span data-countdown-to="' + s.arriveAt + '">' + fmtRemain(s.arriveAt - Date.now()) + '</span>後就送到信箱。'
+      : esc(s.pal.name) + '的回信會在 24–26 小時內送到，預計 <span class="when">' + fmtDate(s.arriveAt) + '</span>。';
+    app.innerHTML =
+      '<section class="card sent-box">' + logoSvg() +
+      '<h2>信寄出去了！</h2>' +
+      '<p>蘋果郵差已經把你的信送往' + esc(s.pal.city) + '，交給' + esc(s.pal.name) + '。</p>' +
+      verdictHtml +
+      '<p>' + when + '</p>' +
+      '<p>回信會放在「我的信箱」，到時候點信封就可以拆開看。信件存在這支手機裡，關掉頁面也沒關係，時間到再打開就看得到。</p>' +
+      '<div class="btn-row" style="margin-top:18px">' +
+        '<button type="button" class="btn btn-plain" id="to-board">回徵友欄</button>' +
+        '<button type="button" class="btn btn-green" id="to-mailbox">看我的信箱</button>' +
+      '</div></section>';
+    document.getElementById("to-board").addEventListener("click", function(){ go("board"); });
+    document.getElementById("to-mailbox").addEventListener("click", function(){ go("mailbox"); });
+  }
+
+  function envelopeHtml(letter){
+    var pal = palById(letter.palId);
+    var d = new Date(letter.arriveAt);
+    return '<button type="button" class="envelope-btn" data-open="' + letter.id + '" aria-label="拆開' + esc(pal.name) + '的信">' +
+      '<span class="envelope" aria-hidden="true">' +
+        '<span class="env-top">' +
+          '<span class="postal-boxes"><i></i><i></i><i></i><i></i><i></i></span>' +
+          '<span class="stamp-box"><img src="' + LOGO_SRC + '" alt=""><span>郵票貼處</span></span>' +
+        '</span>' +
+        '<span class="postmark">虛擬郵局<br>' + (d.getMonth()+1) + '/' + d.getDate() + '</span>' +
+        '<span class="env-columns">' +
+          '<span class="env-addr">虛擬筆友信箱</span>' +
+          '<span class="env-to"' + (state.penName.length > 8 ? ' style="font-size:1.1rem;letter-spacing:.12em"'
+            : state.penName.length > 5 ? ' style="font-size:1.4rem;letter-spacing:.2em"' : '') + '>' +
+            esc(state.penName) + ' 收</span>' +
+          '<span class="env-from">' + esc(pal.city) + ' ' + esc(pal.name) + ' 寄</span>' +
+        '</span>' +
+      '</span>' +
+      '<span class="env-caption">' + esc(pal.name) + '（' + esc(pal.city) + '）寄來的信・' +
+        fmtDate(letter.arriveAt) + ' 送到・' + esc(paperById(letter.paper).name) + '信紙</span>' +
+      '<span class="open-cta">點我拆信</span>' +
+      '</button>';
+  }
+  function rowHtml(letter, title, sub){
+    var pal = palById(letter.palId);
+    return '<button type="button" class="row-card" data-open="' + letter.id + '">' +
+      avatarHtml(pal) +
+      '<span class="row-main"><span class="row-title" style="display:block">' + esc(title) + '</span>' +
+      '<span class="row-sub" style="display:block">' + esc(sub) + '</span></span>' +
+      '<span class="row-arrow" aria-hidden="true">›</span></button>';
+  }
+  function firstLine(body){
+    var line = String(body).replace(/\s+/g," ").trim();
+    return line.length > 26 ? line.slice(0,26) + "……" : line;
+  }
+
+  function renderMailbox(){
+    var now = Date.now();
+    var unread = state.letters.filter(function(l){ return l.dir==="in" && !l.opened && l.arriveAt <= now; })
+      .sort(function(a,b){ return b.arriveAt - a.arriveAt; });
+    var pending = pendingReplies();
+    var read = state.letters.filter(function(l){ return l.dir==="in" && l.opened && l.arriveAt <= now; })
+      .sort(function(a,b){ return b.arriveAt - a.arriveAt; });
+    var sent = state.letters.filter(function(l){ return l.dir==="out"; })
+      .sort(function(a,b){ return b.createdAt - a.createdAt; });
+
+    var html = '<h2 class="page">我的信箱</h2><p class="lead">新信會以信封的樣子放在這裡，點一下就能拆開。</p>';
+
+    if(!unread.length && !pending.length && !read.length && !sent.length){
+      html += '<section class="card empty">' + logoSvg() +
+        '<p>信箱還空空的。先去徵友欄選一位筆友，寫第一封信吧！</p>' +
+        '<button type="button" class="btn btn-red" id="empty-board">去徵友欄</button></section>';
+      app.innerHTML = html;
+      document.getElementById("empty-board").addEventListener("click", function(){ go("board"); });
+      return;
+    }
+
+    if(unread.length){
+      html += '<section class="box-section"><h3>新信到了（' + unread.length + ' 封）</h3>' +
+        unread.map(envelopeHtml).join("") + '</section>';
+    }
+    if(pending.length){
+      html += '<section class="box-section"><h3>等回信中</h3>' + pending.map(function(l){
+        var pal = palById(l.palId);
+        var total = Math.max(1, l.arriveAt - l.createdAt);
+        var done = Math.min(100, Math.max(2, Math.round((now - l.createdAt) / total * 100)));
+        return '<div class="card pending-card"><div class="row-title">蘋果郵差送信中</div>' +
+          '<div>' + esc(pal.name) + '的回信<span data-countdown-to="' + l.arriveAt + '">' + fmtRemain(l.arriveAt - now) + '</span>後送到' +
+          '（預計 ' + fmtDate(l.arriveAt) + '）</div>' +
+          '<div class="progress" aria-hidden="true"><i data-progress-for="' + l.id + '" style="width:' + done + '%"></i></div></div>';
+      }).join("") + '</section>';
+    }
+    if(read.length){
+      html += '<section class="box-section"><h3>拆過的信</h3>' + read.map(function(l){
+        var pal = palById(l.palId);
+        return rowHtml(l, pal.name + "的回信", fmtDate(l.arriveAt) + "・" + firstLine(l.body));
+      }).join("") + '</section>';
+    }
+    if(sent.length){
+      html += '<section class="box-section"><h3>我寄出的信</h3>' + sent.map(function(l){
+        var pal = palById(l.palId);
+        return rowHtml(l, "寫給" + pal.name + "的信", fmtDate(l.createdAt) + "・" + firstLine(l.body));
+      }).join("") + '</section>';
+    }
+
+    app.innerHTML = html;
+    app.querySelectorAll("[data-open]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var id = b.getAttribute("data-open");
+        var letter = state.letters.filter(function(l){ return l.id === id; })[0];
+        if(letter) openLetter(letter);
+      });
+    });
+  }
+
+  function openLetter(letter){
+    var firstOpen = letter.dir === "in" && !letter.opened;
+    if(firstOpen){ letter.opened = true; save(); }
+    currentLetter = letter;
+    view = "read";
+    setTabs();
+    window.scrollTo(0,0);
+    if(firstOpen){
+      var pal = palById(letter.palId);
+      app.innerHTML =
+        '<div class="open-stage" aria-label="正在拆信">' +
+          '<div class="open-env"><div class="sheet"></div><div class="flap"></div>' +
+          '<div class="body"><span>' + esc(state.penName) + ' 收</span></div></div>' +
+          '<p>正在拆信……</p></div>';
+      var reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      setTimeout(function(){ if(view === "read" && currentLetter === letter) renderRead(); }, reduced ? 150 : 1250);
+    } else {
+      renderRead();
+    }
+  }
+
+  function renderRead(){
+    var letter = currentLetter;
+    if(!letter){ go("mailbox"); return; }
+    var pal = palById(letter.palId);
+    var paper = paperById(letter.paper);
+    var isIn = letter.dir === "in";
+    var title = isIn ? pal.name + "的回信" : "我寫給" + pal.name + "的信";
+    var meta = isIn
+      ? fmtDate(letter.arriveAt) + " 送到・" + paper.name + "信紙・寄自" + pal.city
+      : fmtDate(letter.createdAt) + " 寄出・" + paper.name + "信紙";
+    var dear = isIn ? "" : '<p class="dear">' + esc(pal.name) + ' 你好：</p>';
+    var sign = isIn ? "" : '<p class="sign">' + esc(letter.penName || state.penName) + ' 敬上</p>';
+
+    app.innerHTML =
+      '<button type="button" class="back-btn" id="back">← 回信箱</button>' +
+      '<h2 class="page">' + esc(title) + '</h2>' +
+      '<p class="lead">' + esc(meta) + '</p>' +
+      '<p class="scroll-hint" id="paper-hint"><span class="scroll-hint-pill">' +
+        '<span class="scroll-hint-arrow" aria-hidden="true">◀</span>向左滑，看下一行</span></p>' +
+      '<div class="letter-paper" style="background:' + paper.bg + '">' + dear +
+        '<div class="letter-body">' + esc(letter.body) + '</div>' + sign +
+      '</div>' +
+      '<div class="btn-row" style="margin-top:20px">' +
+        '<button type="button" class="btn btn-plain" id="to-mailbox">回信箱</button>' +
+        (isBlocked(pal)
+          ? '<button type="button" class="btn btn-plain" disabled>已拒絕往來，不再回信</button>'
+          : '<button type="button" class="btn btn-red" id="reply">' + (isIn ? "回信給" + esc(pal.name) : "再寫一封給" + esc(pal.name)) + '</button>') +
+      '</div>';
+    var bodyEl = document.querySelector(".letter-body");
+    if(bodyEl){
+      bodyEl.setAttribute("data-scroll-start", String(bodyEl.scrollLeft));
+      bodyEl.addEventListener("scroll", updateScrollHint, { passive: true });
+    }
+    alignAllPaperLines();
+    if(window.requestAnimationFrame) requestAnimationFrame(alignAllPaperLines);
+    document.getElementById("back").addEventListener("click", function(){ go("mailbox"); });
+    document.getElementById("to-mailbox").addEventListener("click", function(){ go("mailbox"); });
+    var replyBtn = document.getElementById("reply");
+    if(replyBtn) replyBtn.addEventListener("click", function(){ startCompose(pal); });
+  }
+
+  function renderMe(){
+    var now = Date.now();
+    var sentN = state.letters.filter(function(l){ return l.dir==="out"; }).length;
+    var inN = state.letters.filter(function(l){ return l.dir==="in" && l.arriveAt <= now; }).length;
+    app.innerHTML =
+      '<h2 class="page">我的資料</h2>' +
+      '<p class="lead">筆名和信件都只存在這支手機裡，不會上傳，也不會寄給真人。</p>' +
+      '<section class="card settings-card"><h3>我的筆名</h3>' +
+        '<label class="field" for="me-pen" style="margin-top:6px">筆名</label>' +
+        '<input class="big" id="me-pen" type="text" maxlength="12" value="' + esc(state.penName) + '" autocomplete="off">' +
+        '<p class="error" id="me-error" role="alert"></p>' +
+        '<button type="button" class="btn btn-green btn-block" id="me-save">儲存筆名</button>' +
+        '<div class="stat-row">' +
+          '<div class="stat"><b>' + sentN + '</b><span>寄出的信</span></div>' +
+          '<div class="stat"><b>' + inN + '</b><span>收到的回信</span></div>' +
+        '</div></section>' +
+      '<section class="card settings-card"><h3>匯出單一 HTML 檔</h3>' +
+        '<p>把整個虛擬筆友存成一個 HTML 檔，傳到手機或電腦後，點開就能用，不需要網路。匯出的檔案不會帶著你的信件。</p>' +
+        '<button type="button" class="btn btn-plain btn-block" id="export">匯出單一 HTML 檔</button></section>' +
+      '<section class="card settings-card"><h3>清除全部資料</h3>' +
+        '<p>清除筆名和所有信件，回到一開始的樣子。清除後不能復原。</p>' +
+        '<button type="button" class="btn btn-plain btn-block" id="clear" style="color:var(--red);border-color:var(--red)">清除全部資料</button></section>' +
+      (function(){
+        var refused = PALS.filter(isBlocked);
+        if(!refused.length) return "";
+        return '<section class="card settings-card"><h3>已拒絕往來的筆友</h3><p>' +
+          refused.map(function(p){ return esc(p.name) + '已拒絕當你的筆友，不再回信'; }).join('；') +
+          '。內容太惡意或太危險，筆友就會拒絕往來。</p></section>';
+      })() +
+      '<div class="safety"><b>關於虛擬筆友：</b>四位筆友都是虛擬角色，不是真人；回信由程式依個性產生。本頁無儲值、無兌換、不用付錢，也不會跟你要任何金錢或個人資料。</div>';
+
+    document.getElementById("me-save").addEventListener("click", function(){
+      var v = document.getElementById("me-pen").value.trim();
+      if(!v){
+        document.getElementById("me-error").textContent = "筆名不能空白。";
+        return;
+      }
+      state.penName = v; save(); renderMe();
+      showToast("筆名已改成「" + v + "」");
+      document.getElementById("toast-btn").textContent = "知道了";
+    });
+    document.getElementById("export").addEventListener("click", exportHtml);
+    document.getElementById("clear").addEventListener("click", function(){
+      showModal("確定要清除全部資料嗎？筆名和所有信件都會不見，清除後不能復原。", function(){
+        state = { penName:"", letters:[], sentCount:0, blocked:{}, warnings:{} };
+        draft = { palId:null, paper:"rose", body:"" };
+        save(); view = "board"; render(); window.scrollTo(0,0);
+      });
+    });
+  }
+
+  function exportHtml(){
+    try{
+      var clone = document.documentElement.cloneNode(true);
+      var cloneApp = clone.querySelector("#app"); if(cloneApp) cloneApp.innerHTML = "";
+      var cloneBadge = clone.querySelector("#mail-badge");
+      if(cloneBadge){ cloneBadge.hidden = true; cloneBadge.textContent = "0"; }
+      var cloneTabs = clone.querySelector("#tabs"); if(cloneTabs) cloneTabs.hidden = true;
+      var cloneToast = clone.querySelector("#toast");
+      if(cloneToast){ cloneToast.classList.remove("show"); }
+      var cloneToastText = clone.querySelector("#toast-text"); if(cloneToastText) cloneToastText.textContent = "";
+      var cloneModal = clone.querySelector("#modal-back"); if(cloneModal) cloneModal.classList.remove("show");
+      var html = "<!doctype html>\n" + clone.outerHTML;
+      var blob = new Blob([html], {type:"text/html;charset=utf-8"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url; a.download = "虛擬筆友.html";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+      showToast("已匯出「虛擬筆友.html」");
+      document.getElementById("toast-btn").textContent = "知道了";
+    }catch(e){
+      showToast("匯出失敗，請再試一次。");
+      document.getElementById("toast-btn").textContent = "知道了";
+    }
+  }
+
+  /* ================= 確認視窗 ================= */
+  var modalOkHandler = null;
+  function showModal(text, onOk){
+    document.getElementById("modal-text").textContent = text;
+    document.getElementById("modal-back").classList.add("show");
+    modalOkHandler = onOk;
+  }
+  document.getElementById("modal-cancel").addEventListener("click", function(){
+    document.getElementById("modal-back").classList.remove("show"); modalOkHandler = null;
+  });
+  document.getElementById("modal-ok").addEventListener("click", function(){
+    document.getElementById("modal-back").classList.remove("show");
+    if(modalOkHandler) modalOkHandler();
+    modalOkHandler = null;
+  });
+
+  /* ================= 分頁 ================= */
+  document.getElementById("tab-board").addEventListener("click", function(){ go("board"); });
+  document.getElementById("tab-mailbox").addEventListener("click", function(){ go("mailbox"); });
+  document.getElementById("tab-me").addEventListener("click", function(){ go("me"); });
+
+  /* ================= 送信計時 ================= */
+  function tick(){
+    var now = Date.now();
+    var delivered = [];
+    state.letters.forEach(function(l){
+      if(l.dir === "in" && !l.notified && l.arriveAt <= now){
+        l.notified = true; delivered.push(l);
+      }
+    });
+    if(delivered.length){
+      save(); updateBadge();
+      var pal = palById(delivered[0].palId);
+      document.getElementById("toast-btn").textContent = "去拆信";
+      showToast(pal.name + "的回信到了！");
+      if(view === "mailbox" || view === "board" || view === "sent") render();
+    }
+    document.querySelectorAll("[data-countdown-to]").forEach(function(el){
+      el.textContent = fmtRemain(Number(el.getAttribute("data-countdown-to")) - now);
+    });
+    document.querySelectorAll("[data-progress-for]").forEach(function(el){
+      var id = el.getAttribute("data-progress-for");
+      var l = state.letters.filter(function(x){ return x.id === id; })[0];
+      if(l){
+        var total = Math.max(1, l.arriveAt - l.createdAt);
+        el.style.width = Math.min(100, Math.max(2, Math.round((now - l.createdAt) / total * 100))) + "%";
+      }
+    });
+  }
+
+  /* ================= 啟動 ================= */
+  load();
+  /* 頁面關著時送到的信，開啟時直接進信箱（不跳通知） */
+  var now0 = Date.now(), changed = false;
+  state.letters.forEach(function(l){
+    if(l.dir === "in" && !l.notified && l.arriveAt <= now0){ l.notified = true; changed = true; }
+  });
+  if(changed) save();
+  view = "board";
+  render();
+  setInterval(tick, 1000);
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) tick(); });
+  window.addEventListener("focus", tick);
+})();
+</script>
+</body>
+</html>
